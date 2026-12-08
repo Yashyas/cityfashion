@@ -16,8 +16,22 @@ export const SHOP_CONFIG = {
   tagline: "Everyday Menswear, Tailoring & In-Store Rewards",
   description:
     "Curated shirts, denim, knitwear, and tailored trousers on MG Road. Visit the store, collect a counter stamp on every purchase, and unlock instant in-store discounts.",
-  address: "MG Road, Commercial District",
+  about: {
+    headline: "Built for everyday fit, tailored at the counter.",
+    body: "City Fashion has served MG Road shoppers with breathable cottons, durable denim, and sharp seasonal tailoring. Every piece is stocked for real-world comfort, with in-store alterations available so you leave with the right fit.",
+    highlights: [
+      "In-house alteration & tailoring support on trousers, shirts, and blazers",
+      "Fresh seasonal drops across casual linen, workwear formals, and knitwear",
+      "Counter-validated digital streak card with instant bill discounts",
+    ],
+  },
+  address: "Shop 14, MG Road, Commercial District",
+  city: "Bengaluru",
   hours: "Open daily, 10:30 AM – 9:00 PM",
+  phone: "+91 98765 43210",
+  phoneHref: "tel:+919876543210",
+  whatsappDigits: "919876543210",
+  email: "hello@cityfashion.store",
   counterNote:
     "Show your 6-character code at the billing counter after your purchase to stamp your card.",
   plans: {

@@ -1,0 +1,119 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { SHOP_CONFIG } from "@/config/shop";
+import { authClient } from "@/lib/auth-client";
+
+interface PublicHeaderProps {
+  userRole: "user" | "admin" | null;
+  userName: string | null;
+}
+
+const NAV_ITEMS = [
+  { href: "#about", label: "About" },
+  { href: "#collections", label: "Collections" },
+  { href: "#streaks", label: "Streak Cards" },
+  { href: "#visit", label: "Visit Us" },
+] as const;
+
+export function PublicHeader({ userRole, userName }: PublicHeaderProps) {
+  const router = useRouter();
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  async function handleSignOut() {
+    setIsSigningOut(true);
+    try {
+      await authClient.signOut();
+      router.refresh();
+    } finally {
+      setIsSigningOut(false);
+    }
+  }
+
+  return (
+    <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
+      <div className="flex h-16 items-center justify-between gap-4 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <Link
+          href="/"
+          className="flex h-11 items-center font-serif text-xl sm:text-2xl leading-none text-foreground"
+        >
+          {SHOP_CONFIG.name}
+        </Link>
+
+        <nav
+          aria-label="Main"
+          className="hidden md:flex items-center gap-6 text-sm text-muted-foreground"
+        >
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="flex h-11 items-center rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          {userRole === "admin" && (
+            <Link
+              href="/admin/validate"
+              className={buttonVariants({
+                variant: "outline",
+                className: "h-11 px-3 sm:px-4",
+              })}
+            >
+              Counter Admin
+            </Link>
+          )}
+
+          {userRole === "user" && (
+            <>
+              <Link
+                href="/tracker"
+                title={userName ? `Signed in as ${userName}` : undefined}
+                className={buttonVariants({ className: "h-11 px-3 sm:px-4" })}
+              >
+                My Tracker
+              </Link>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={handleSignOut}
+                disabled={isSigningOut}
+                className="h-11 px-3 text-sm text-muted-foreground hover:text-foreground sm:px-4"
+              >
+                Sign Out
+              </Button>
+            </>
+          )}
+
+          {userRole === null && (
+            <>
+              <Link
+                href="/login"
+                className={buttonVariants({
+                  variant: "ghost",
+                  className:
+                    "h-11 px-3 text-sm text-muted-foreground hover:text-foreground sm:px-4",
+                })}
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/signup"
+                className={buttonVariants({ className: "h-11 px-3 sm:px-4" })}
+              >
+                Sign Up
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
