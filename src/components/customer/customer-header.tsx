@@ -1,0 +1,78 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { SHOP_CONFIG } from "@/config/shop";
+import { authClient } from "@/lib/auth-client";
+import { cn } from "@/lib/utils";
+
+const NAV_ITEMS = [
+  { href: "/", label: "Home" },
+  { href: "/tracker", label: "Tracker" },
+] as const;
+
+export function CustomerHeader() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  async function handleSignOut() {
+    setIsSigningOut(true);
+    try {
+      await authClient.signOut();
+      router.push("/login");
+      router.refresh();
+    } finally {
+      setIsSigningOut(false);
+    }
+  }
+
+  return (
+    <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
+      <div className="flex h-14 items-center justify-between gap-2 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <Link
+          href="/"
+          className="flex h-11 min-w-0 shrink items-center font-serif text-xl leading-none text-foreground"
+        >
+          <span className="block truncate">{SHOP_CONFIG.name}</span>
+        </Link>
+
+        <nav aria-label="Main" className="flex shrink-0 items-center gap-1 sm:gap-2">
+          {NAV_ITEMS.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "flex h-11 items-center rounded-md px-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:px-3 sm:text-sm",
+                  isActive
+                    ? "text-primary underline decoration-2 underline-offset-4"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={handleSignOut}
+            disabled={isSigningOut}
+            aria-label="Sign out"
+            className="h-11 shrink-0 gap-1.5 px-2 text-xs text-muted-foreground hover:text-foreground sm:px-3 sm:text-sm"
+          >
+            <LogOut className="size-4" aria-hidden="true" />
+            <span className="hidden min-[360px]:inline">Sign out</span>
+          </Button>
+        </nav>
+      </div>
+    </header>
+  );
+}
