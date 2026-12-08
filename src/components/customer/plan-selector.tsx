@@ -18,36 +18,36 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
-import { SHOP_CONFIG } from "@/config/shop";
+import { SHOP_CONFIG, type StreakPlanKey } from "@/config/shop";
 
-const PLANS = [SHOP_CONFIG.plans[10], SHOP_CONFIG.plans[15]] as const;
+const PLANS = [SHOP_CONFIG.plans.classic, SHOP_CONFIG.plans.bonus] as const;
 
 interface PlanSelectorProps {
   heading?: string;
 }
 
 export function PlanSelector({
-  heading = "Choose your streak card",
+  heading = "Choose your 10-visit card",
 }: PlanSelectorProps) {
   const router = useRouter();
-  const [pendingPlan, setPendingPlan] = useState<10 | 15 | null>(null);
+  const [selectedKey, setSelectedKey] = useState<StreakPlanKey | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const plan = pendingPlan === null ? null : SHOP_CONFIG.plans[pendingPlan];
+  const plan = selectedKey === null ? null : SHOP_CONFIG.plans[selectedKey];
 
   async function handleConfirm() {
-    if (pendingPlan === null || isSubmitting) return;
+    if (selectedKey === null || isSubmitting) return;
 
     setIsSubmitting(true);
     try {
-      const result = await selectPlanAction(pendingPlan);
+      const result = await selectPlanAction(selectedKey);
       if (!result.ok) {
         toast.error(result.error);
         return;
       }
 
       toast.success("Your streak plan is ready.");
-      setPendingPlan(null);
+      setSelectedKey(null);
       router.refresh();
     } catch {
       toast.error("Could not save your plan. Please try again.");
@@ -63,14 +63,14 @@ export function PlanSelector({
           {heading}
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Pick the visit target that suits you. Every counter-validated visit
+          Pick the 10-visit card that suits you. Every counter-validated visit
           brings you closer to your reward.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {PLANS.map((item) => (
-          <Card key={item.targetCount} className="gap-0">
+          <Card key={item.key} className="gap-0">
             <CardHeader className="gap-2">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-2">
@@ -109,9 +109,9 @@ export function PlanSelector({
               <Button
                 type="button"
                 className="h-11 w-full"
-                onClick={() => setPendingPlan(item.targetCount)}
+                onClick={() => setSelectedKey(item.key)}
               >
-                Select {item.targetCount}-Visit Plan
+                Select {item.key === "classic" ? "Classic" : "Express"} Card
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Button>
             </CardContent>
@@ -120,22 +120,22 @@ export function PlanSelector({
       </div>
 
       <Dialog
-        open={pendingPlan !== null}
+        open={selectedKey !== null}
         onOpenChange={(open) => {
-          if (!open && !isSubmitting) setPendingPlan(null);
+          if (!open && !isSubmitting) setSelectedKey(null);
         }}
       >
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="font-serif text-xl">
-              Confirm Your Streak Plan
+              Confirm Your Streak Card
             </DialogTitle>
             <DialogDescription>
               You are choosing the{" "}
               <span className="font-medium text-foreground">{plan?.title}</span>.
-              Your plan is fixed once selected and cannot be changed later.
+              Your card is fixed once selected and cannot be changed later.
             </DialogDescription>
-            {plan?.targetCount === 15 && (
+            {plan && plan.bonusCount > 0 && (
               <p className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
                 <Sparkles
                   className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-300"
@@ -146,7 +146,7 @@ export function PlanSelector({
                   <span className="font-semibold tabular-nums">
                     {plan.targetCount - plan.bonusCount}
                   </span>{" "}
-                  visits are needed to complete this card.
+                  validated visits are needed to complete this card.
                 </span>
               </p>
             )}
@@ -173,7 +173,7 @@ export function PlanSelector({
               {isSubmitting && (
                 <RefreshCw className="size-4 animate-spin" aria-hidden="true" />
               )}
-              {isSubmitting ? "Confirming…" : "Confirm plan"}
+              {isSubmitting ? "Confirming…" : "Confirm card"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -3,7 +3,7 @@ import { PlanSelector } from "@/components/customer/plan-selector";
 import { StreakTracker } from "@/components/customer/streak-tracker";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { SHOP_CONFIG } from "@/config/shop";
+import { getPlanConfig } from "@/config/shop";
 import { prisma } from "@/lib/prisma";
 import { requireCustomerSession } from "@/lib/session";
 
@@ -39,14 +39,15 @@ export default async function TrackerPage() {
 
   const latestCompleted = completedCards[0];
   const latestPlan = latestCompleted
-    ? SHOP_CONFIG.plans[latestCompleted.targetCount as 10 | 15]
+    ? getPlanConfig(latestCompleted.bonusCount)
     : null;
+  const activePlan = activeCard ? getPlanConfig(activeCard.bonusCount) : null;
 
   return (
     <div className="flex flex-col gap-8">
-      {activeCard ? (
+      {activeCard && activePlan ? (
         <StreakTracker
-          targetCount={activeCard.targetCount as 10 | 15}
+          targetCount={activePlan.targetCount}
           bonusCount={activeCard.bonusCount}
           validatedCount={activeCard._count.checkIns}
           initialPendingCode={activeCard.checkIns[0]?.code ?? null}
@@ -81,7 +82,7 @@ export default async function TrackerPage() {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {completedCards.map((card) => {
-              const plan = SHOP_CONFIG.plans[card.targetCount as 10 | 15];
+              const plan = getPlanConfig(card.bonusCount);
               const visits = card._count.checkIns;
               const visitSummary =
                 card.bonusCount > 0
@@ -100,7 +101,7 @@ export default async function TrackerPage() {
                   <CardHeader className="gap-2">
                     <div className="flex items-start justify-between gap-2">
                       <CardTitle className="font-serif text-lg leading-snug">
-                        {card.targetCount}-Visit
+                        {plan.title}
                       </CardTitle>
                       <Badge variant="secondary" className="shrink-0">
                         {plan.badge}

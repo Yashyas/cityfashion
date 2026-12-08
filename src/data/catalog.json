@@ -1,0 +1,70 @@
+{
+  "categories": [
+    {
+      "id": "shirts",
+      "name": "Shirts",
+      "summary": "Crisp formals, weekend linens, and Oxford button-downs",
+      "items": [
+        "100% Giza Cotton Formal Shirts (White, Sky Blue, Ivory)",
+        "Breathable Pure Linen Casual Shirts (Olive, Sand, Charcoal)",
+        "Brushed Oxford Button-Downs (Striped & Solid)",
+        "Mandarin Collar Festive & Evening Shirts",
+        "Slim & Regular Fit Checks and Micro-Prints"
+      ]
+    },
+    {
+      "id": "jeans",
+      "name": "Jeans",
+      "summary": "Everyday stretch denim in slim, straight, and relaxed cuts",
+      "items": [
+        "Classic Indigo Straight-Fit Denim",
+        "Comfort-Stretch Slim Tapered Jeans (Dark Wash & Midnight Black)",
+        "Washed Stone & Vintage Fade Everyday Denim",
+        "Relaxed Utility & Selvedge-Look Jeans"
+      ]
+    },
+    {
+      "id": "tshirts",
+      "name": "T-Shirts",
+      "summary": "Heavyweight crew necks, polos, and layering tees",
+      "items": [
+        "240 GSM Combed Cotton Crew-Neck Tees",
+        "Mercerized Pique Knit Polo T-Shirts",
+        "Henley Neck Long-Sleeve & Half-Sleeve Tees",
+        "Minimalist Pocket & Supima Cotton Basics"
+      ]
+    },
+    {
+      "id": "sweaters",
+      "name": "Sweaters",
+      "summary": "Fine-gauge merino knits, cardigans, and winter pullovers",
+      "items": [
+        "Fine-Gauge Cotton-Merino Crew & V-Neck Sweaters",
+        "Textured Cable-Knit Winter Pullovers",
+        "Button-Front Classic Cardigans",
+        "Zip-Neck & Mock-Neck Layering Knits"
+      ]
+    },
+    {
+      "id": "trousers",
+      "name": "Trousers & Chinos",
+      "summary": "Tailored office trousers and stretch cotton chinos",
+      "items": [
+        "Pleated & Flat-Front Formal Trousers (Charcoal, Navy, Taupe)",
+        "Garment-Dyed Stretch Cotton Chinos",
+        "Linen-Blend Summer Drawstring Trousers"
+      ]
+    },
+    {
+      "id": "jackets",
+      "name": "Jackets & Blazers",
+      "summary": "Structured blazers, overshirts, and seasonal outerwear",
+      "items": [
+        "Unstructured Linen & Cotton Single-Breasted Blazers",
+        "Tailored Bandhgala & Festive Nehru Jackets",
+        "Twill Shackets & Light Bomber Jackets"
+      ]
+    }
+  ]
+}
+

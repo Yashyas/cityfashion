@@ -7,17 +7,17 @@ import {
   Sparkles,
   Ticket,
 } from "lucide-react";
+import { StoreCatalog } from "@/components/customer/store-catalog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { SHOP_CONFIG } from "@/config/shop";
 import { prisma } from "@/lib/prisma";
 import { requireCustomerSession } from "@/lib/session";
 
 export const instant = false;
 
-const REWARD_PLANS = [SHOP_CONFIG.plans[10], SHOP_CONFIG.plans[15]] as const;
+const REWARD_PLANS = [SHOP_CONFIG.plans.classic, SHOP_CONFIG.plans.bonus] as const;
 
 export default async function CustomerHomePage() {
   const session = await requireCustomerSession();
@@ -46,81 +46,96 @@ export default async function CustomerHomePage() {
     : 0;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div className="flex flex-col gap-12 sm:gap-16">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div className="flex flex-col gap-5 lg:col-span-7">
-          <Card className="gap-0">
-            <CardHeader className="gap-2">
-              <h1 className="font-serif text-2xl leading-tight text-foreground">
-                {SHOP_CONFIG.name}
-              </h1>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {SHOP_CONFIG.description}
-              </p>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-2">
-              <Separator />
-              <p className="flex items-start gap-2 text-sm text-foreground">
-                <MapPin
-                  className="mt-0.5 size-4 shrink-0 text-primary"
-                  aria-hidden="true"
-                />
-                {SHOP_CONFIG.address}
-              </p>
-              <p className="flex items-start gap-2 text-sm text-foreground">
-                <Clock
-                  className="mt-0.5 size-4 shrink-0 text-primary"
-                  aria-hidden="true"
-                />
-                {SHOP_CONFIG.hours}
-              </p>
-            </CardContent>
-          </Card>
+          <h1 className="font-serif text-4xl leading-[1.1] tracking-tight text-foreground sm:text-5xl">
+            {SHOP_CONFIG.name}
+          </h1>
+          <p className="text-lg leading-snug text-foreground sm:text-xl">
+            {SHOP_CONFIG.tagline}
+          </p>
+          <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            {SHOP_CONFIG.description}
+          </p>
 
-          <div className="flex flex-col gap-2 rounded-xl border border-primary/20 bg-primary/5 p-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Ticket
-                  className="size-5 shrink-0 text-primary"
-                  aria-hidden="true"
-                />
-                <p className="text-base font-medium text-foreground">
-                  {!card ? (
-                    "Choose your streak plan to start"
-                  ) : (
-                    <>
-                      <span className="tabular-nums">
-                        {activeProgress} / {card.targetCount}
-                      </span>{" "}
-                      Stamps Collected
-                    </>
-                  )}
-                </p>
-              </div>
-              {card && (
-                <Badge variant="secondary" className="shrink-0">
-                  Active
-                </Badge>
-              )}
-            </div>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              {!card
-                ? completedCount > 0
-                  ? `You have completed ${completedCount} ${completedCount === 1 ? "card" : "cards"}. Pick a new plan to start another streak.`
-                  : "Pick a plan on your tracker page, then generate a code for your next visit."
-                : card.checkIns[0]
-                  ? "Your code is waiting to be stamped at the counter."
-                  : "Generate a code at the counter after your next purchase."}
+          <div className="flex flex-col gap-1.5 text-sm text-foreground">
+            <p className="flex items-start gap-2">
+              <MapPin
+                className="mt-0.5 size-4 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <span>{SHOP_CONFIG.address}</span>
+            </p>
+            <p className="flex items-start gap-2">
+              <Clock
+                className="mt-0.5 size-4 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <span>{SHOP_CONFIG.hours}</span>
             </p>
           </div>
+
+          <div className="flex flex-col gap-2 rounded-xl border border-border/80 bg-secondary/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2">
+              <Ticket
+                className="size-5 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <p className="text-sm font-medium text-foreground">
+                {card ? (
+                  <>
+                    <span className="text-base tabular-nums">
+                      {activeProgress} / {card.targetCount}
+                    </span>{" "}
+                    stamps collected
+                  </>
+                ) : (
+                  "Choose your 10-visit card"
+                )}
+              </p>
+            </div>
+            {card && (
+              <Badge variant="secondary" className="w-fit shrink-0">
+                Active
+              </Badge>
+            )}
+          </div>
+
+          <Button
+            render={<Link href="/tracker" />}
+            className="h-12 w-full text-sm font-medium sm:w-fit"
+          >
+            {!card && completedCount > 0
+              ? "Start a New Streak Card"
+              : "Open My Streak Card"}
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Button>
         </div>
 
-        <div className="flex flex-col gap-4 lg:col-span-5">
-          <h2 className="font-serif text-xl leading-tight text-foreground">
-            Rewards to unlock
-          </h2>
+        <div className="lg:col-span-5">
+          <img
+            src="/images/boutique-hero.png"
+            alt="City Fashion boutique interior"
+            className="w-full h-64 sm:h-80 object-cover rounded-xl border border-border/80"
+          />
+        </div>
+      </section>
+
+      <StoreCatalog />
+
+      <section className="flex flex-col gap-4">
+        <h2 className="font-serif text-2xl leading-tight text-foreground">
+          Rewards
+        </h2>
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          Both cards run for 10 visits. Pick the one that fits how you shop,
+          then collect a counter stamp on every purchase. {SHOP_CONFIG.counterNote}
+        </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {REWARD_PLANS.map((plan) => (
-            <Card key={plan.targetCount} className="gap-0">
+            <Card key={plan.key} className="gap-0">
               <CardHeader className="gap-2">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-start gap-2">
@@ -159,17 +174,15 @@ export default async function CustomerHomePage() {
             </Card>
           ))}
         </div>
-      </div>
 
-      <Button
-        render={<Link href="/tracker" />}
-        className="h-12 w-full text-sm font-medium"
-      >
-        {!card && completedCount > 0
-          ? "Start a New Streak Card"
-          : "Open My Streak Card"}
-        <ArrowRight className="size-4" aria-hidden="true" />
-      </Button>
+        <Button
+          render={<Link href="/tracker" />}
+          className="h-12 w-full text-sm font-medium sm:w-fit"
+        >
+          Open My Streak Card
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Button>
+      </section>
     </div>
   );
 }

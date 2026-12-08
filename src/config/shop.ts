@@ -1,6 +1,9 @@
+export type StreakPlanKey = "classic" | "bonus";
+
 export interface StreakPlanConfig {
-  targetCount: 10 | 15;
-  bonusCount: number;
+  key: StreakPlanKey;
+  targetCount: 10;
+  bonusCount: 0 | 2;
   title: string;
   badge: string;
   rewardHeadline: string;
@@ -10,33 +13,39 @@ export interface StreakPlanConfig {
 
 export const SHOP_CONFIG = {
   name: "City Fashion",
-  tagline: "In-Store Visit & Streak Card",
+  tagline: "Everyday Menswear, Tailoring & In-Store Rewards",
   description:
-    "Everyday tailoring, seasonal menswear, and curated essentials. Collect a counter stamp on every visit and unlock an in-store reward when your card is full.",
+    "Curated shirts, denim, knitwear, and tailored trousers on MG Road. Visit the store, collect a counter stamp on every purchase, and unlock instant in-store discounts.",
   address: "MG Road, Commercial District",
   hours: "Open daily, 10:30 AM – 9:00 PM",
   counterNote:
     "Show your 6-character code at the billing counter after your purchase to stamp your card.",
   plans: {
-    10: {
+    classic: {
+      key: "classic",
       targetCount: 10,
       bonusCount: 0,
       title: "10-Visit Classic Card",
-      badge: "Faster Reward",
-      rewardHeadline: "Flat 15% Off Next Purchase",
+      badge: "5% + 10% Milestones",
+      rewardHeadline: "5% Off on 5th Visit · 10% Off on 10th Visit",
       rewardDetail:
-        "Complete 10 counter-validated visits to unlock 15% off your entire bill on your reward redemption.",
-      milestoneHint: "Ideal for regular monthly shoppers",
+        "Earn 5% off your bill after your 5th validated visit, and unlock 10% off your bill when you complete all 10 visits.",
+      milestoneHint: "0 prefilled · 5% at visit 5, 10% at visit 10",
     },
-    15: {
-      targetCount: 15,
+    bonus: {
+      key: "bonus",
+      targetCount: 10,
       bonusCount: 2,
-      title: "15-Visit Wardrobe Card",
-      badge: "2 Bonus Stamps",
-      rewardHeadline: "Flat 25% Off + Priority Tailoring",
+      title: "10-Visit Express Card",
+      badge: "2 Bonus Prefilled",
+      rewardHeadline: "10% Off on 10th Visit",
       rewardDetail:
-        "Starts with 2 bonus stamps prefilled — complete just 13 visits to reach 15 and unlock 25% off one full order plus express alterations.",
-      milestoneHint: "2 stamps prefilled · Only 13 visits needed",
+        "Starts with 2 bonus stamps prefilled — complete just 8 validated visits to reach 10 and unlock 10% off your 10th-visit bill.",
+      milestoneHint: "2 stamps prefilled · Only 8 visits needed",
     },
-  } satisfies Record<10 | 15, StreakPlanConfig>,
+  } satisfies Record<StreakPlanKey, StreakPlanConfig>,
 } as const;
+
+export function getPlanConfig(bonusCount: number): StreakPlanConfig {
+  return bonusCount >= 2 ? SHOP_CONFIG.plans.bonus : SHOP_CONFIG.plans.classic;
+}

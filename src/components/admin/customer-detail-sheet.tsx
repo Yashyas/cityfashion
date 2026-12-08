@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { adminResetPasswordAction } from "@/actions/admin.actions";
 import type { SerializedCustomer } from "@/components/admin/customer-list";
+import { getPlanConfig } from "@/config/shop";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -95,11 +96,10 @@ export function CustomerDetailSheet({
         year: "numeric",
       })
     : "";
-  const planText = !customer?.activeCard
-    ? "Not Selected"
-    : customer.activeCard.targetCount === 10
-      ? "10-Visit"
-      : "15-Visit";
+  const planConfig = customer?.activeCard
+    ? getPlanConfig(customer.activeCard.bonusCount)
+    : null;
+  const planText = planConfig?.title ?? "Not Selected";
   const statusText = customer?.activeCard
     ? "ACTIVE"
     : customer && customer.completedCardsCount > 0
@@ -181,6 +181,15 @@ export function CustomerDetailSheet({
 
                 <dt className="text-muted-foreground">Plan</dt>
                 <dd className="text-right font-medium">{planText}</dd>
+
+                {planConfig && (
+                  <>
+                    <dt className="text-muted-foreground">Reward</dt>
+                    <dd className="text-right font-medium">
+                      {planConfig.rewardHeadline}
+                    </dd>
+                  </>
+                )}
 
                 <dt className="text-muted-foreground">Status</dt>
                 <dd className="flex justify-end">

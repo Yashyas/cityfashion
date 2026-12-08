@@ -40,6 +40,7 @@ export function AdminNav() {
   const pathname = usePathname();
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -92,7 +93,7 @@ export function AdminNav() {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/85">
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:px-6 lg:px-8">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <ShieldCheck
             className="size-5 shrink-0 text-primary"
@@ -104,57 +105,59 @@ export function AdminNav() {
           </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
-          <Button
-            type="button"
-            variant="ghost"
-            className="h-11 gap-2 px-2 sm:px-3"
-            onClick={() => setIsPasswordDialogOpen(true)}
-            aria-label="Change password"
+        <div className="order-3 flex w-full items-center justify-between gap-2 sm:order-none sm:w-auto sm:justify-end">
+          <nav
+            aria-label="Admin sections"
+            className="flex min-w-0 flex-1 gap-1 sm:flex-none"
           >
-            <KeyRound aria-hidden="true" />
-            <span className="hidden sm:inline">Change Password</span>
-          </Button>
+            {tabs.map((tab) => {
+              const isActive = pathname === tab.href;
+              const Icon = tab.icon;
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-11"
-            onClick={handleSignOut}
-            disabled={isSigningOut}
-            aria-label="Sign out"
-          >
-            <LogOut aria-hidden="true" />
-          </Button>
+              return (
+                <Link
+                  key={tab.href}
+                  href={tab.href}
+                  aria-current={isActive ? "page" : undefined}
+                  className={cn(
+                    "flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none",
+                    isActive
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  )}
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                  {tab.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-1">
+            <Button
+              type="button"
+              variant="ghost"
+              className="h-11 gap-2 px-2 sm:px-3"
+              onClick={() => setIsPasswordDialogOpen(true)}
+              aria-label="Change password"
+            >
+              <KeyRound aria-hidden="true" />
+              <span className="hidden sm:inline">Change Password</span>
+            </Button>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-11"
+              onClick={() => setIsLogoutDialogOpen(true)}
+              disabled={isSigningOut}
+              aria-label="Sign out"
+            >
+              <LogOut aria-hidden="true" />
+            </Button>
+          </div>
         </div>
-
-        <nav
-          aria-label="Admin sections"
-          className="order-3 flex w-full gap-1 sm:order-none sm:w-auto"
-        >
-          {tabs.map((tab) => {
-            const isActive = pathname === tab.href;
-            const Icon = tab.icon;
-
-            return (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                aria-current={isActive ? "page" : undefined}
-                className={cn(
-                  "flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none",
-                  isActive
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                )}
-              >
-                <Icon className="size-4" aria-hidden="true" />
-                {tab.label}
-              </Link>
-            );
-          })}
-        </nav>
       </div>
 
       <Dialog
@@ -271,6 +274,47 @@ export function AdminNav() {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={isLogoutDialogOpen}
+        onOpenChange={(open) => {
+          if (isSigningOut) return;
+          setIsLogoutDialogOpen(open);
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-serif text-xl">Sign out</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to logout?
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter>
+            <DialogClose
+              render={
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11"
+                  disabled={isSigningOut}
+                />
+              }
+            >
+              Cancel
+            </DialogClose>
+            <Button
+              type="button"
+              className="h-11"
+              onClick={handleSignOut}
+              disabled={isSigningOut}
+            >
+              <LogOut aria-hidden="true" />
+              {isSigningOut ? "Signing out…" : "Yes, Logout"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </header>

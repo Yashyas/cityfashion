@@ -3,6 +3,7 @@ import {
   type CustomerStats,
   type SerializedCustomer,
 } from "@/components/admin/customer-list";
+import { getPlanConfig } from "@/config/shop";
 import { prisma } from "@/lib/prisma";
 import { requireAdminSession } from "@/lib/session";
 
@@ -49,7 +50,7 @@ export default async function CustomersPage() {
       ).length,
       activeCard: activeCard
         ? {
-            targetCount: activeCard.targetCount,
+            targetCount: getPlanConfig(activeCard.bonusCount).targetCount,
             bonusCount: activeCard.bonusCount,
             validatedCount:
               activeCard.bonusCount +

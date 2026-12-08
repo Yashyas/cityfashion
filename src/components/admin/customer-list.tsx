@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { Search, User, Users } from "lucide-react";
 
 import { CustomerDetailSheet } from "@/components/admin/customer-detail-sheet";
+import { getPlanConfig } from "@/config/shop";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -40,15 +41,15 @@ export interface CustomerStats {
 
 const planFilters: { value: PlanFilter; label: string }[] = [
   { value: "ALL", label: "All" },
-  { value: "PLAN_10", label: "10-Plan" },
-  { value: "PLAN_15", label: "15-Plan" },
+  { value: "CLASSIC", label: "Classic (0 Bonus)" },
+  { value: "BONUS", label: "Express (2 Bonus)" },
   { value: "COMPLETED", label: "Completed" },
   { value: "NO_PLAN", label: "No Plan" },
 ];
 
 function planBadge(card: SerializedCustomer["activeCard"]) {
   if (!card) return "No Plan";
-  return card.targetCount === 10 ? "10-Plan" : "15-Plan";
+  return getPlanConfig(card.bonusCount).title;
 }
 
 export function CustomerList({
@@ -76,10 +77,10 @@ export function CustomerList({
       if (!matchesSearch) return false;
 
       switch (planFilter) {
-        case "PLAN_10":
-          return customer.activeCard?.targetCount === 10;
-        case "PLAN_15":
-          return customer.activeCard?.targetCount === 15;
+        case "CLASSIC":
+          return customer.activeCard?.bonusCount === 0;
+        case "BONUS":
+          return (customer.activeCard?.bonusCount ?? 0) >= 2;
         case "COMPLETED":
           return customer.completedCardsCount > 0;
         case "NO_PLAN":

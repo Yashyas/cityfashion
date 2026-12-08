@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export type PlanFilter = "ALL" | "PLAN_10" | "PLAN_15" | "COMPLETED" | "NO_PLAN";
+export type PlanFilter = "ALL" | "CLASSIC" | "BONUS" | "COMPLETED" | "NO_PLAN";
 
 export interface ValidationLogEntry {
   code: string;
@@ -38,4 +38,3 @@ export const useAdminStore = create<AdminState>((set) => ({
       recentValidations: [entry, ...state.recentValidations].slice(0, 10),
     })),
 }));
-

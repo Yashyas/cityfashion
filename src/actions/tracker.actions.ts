@@ -6,25 +6,26 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { generateCheckInCode } from "@/lib/code-generator";
+import type { StreakPlanKey } from "@/config/shop";
 
 type ActionResult<T> = { ok: true; data: T } | { ok: false; error: string };
 
-const selectPlanSchema = z.union([z.literal(10), z.literal(15)]);
+const selectPlanSchema = z.enum(["classic", "bonus"]);
 
 export async function selectPlanAction(
-  targetCount: 10 | 15
+  planKey: StreakPlanKey
 ): Promise<ActionResult<{ id: string; targetCount: number; bonusCount: number; status: string }>> {
   const session = await getSession();
   if (!session || session.user.role !== "user") {
     return { ok: false, error: "Please sign in as a customer to pick a plan." };
   }
 
-  const parsed = selectPlanSchema.safeParse(targetCount);
+  const parsed = selectPlanSchema.safeParse(planKey);
   if (!parsed.success) {
-    return { ok: false, error: "Invalid plan selection. Choose 10 or 15 visits." };
+    return { ok: false, error: "Invalid plan selection." };
   }
 
-  const bonusCount = parsed.data === 15 ? 2 : 0;
+  const bonusCount = parsed.data === "bonus" ? 2 : 0;
 
   try {
     const result = await prisma.$transaction(async (tx) => {
@@ -43,7 +44,7 @@ export async function selectPlanAction(
       const card = await tx.streakCard.create({
         data: {
           userId: session.user.id,
-          targetCount: parsed.data,
+          targetCount: 10,
           bonusCount,
           status: "ACTIVE",
         },

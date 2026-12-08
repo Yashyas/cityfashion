@@ -9,12 +9,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { SHOP_CONFIG } from "@/config/shop";
+import { getPlanConfig } from "@/config/shop";
 import { cn } from "@/lib/utils";
 import { useTrackerStore } from "@/stores/use-tracker-store";
 
 interface StreakTrackerProps {
-  targetCount: 10 | 15;
+  targetCount: 10;
   bonusCount: number;
   validatedCount: number;
   initialPendingCode: string | null;
@@ -36,11 +36,12 @@ export function StreakTracker({
     setPendingCode(initialPendingCode);
   }, [initialPendingCode, setPendingCode]);
 
-  const plan = SHOP_CONFIG.plans[targetCount];
+  const plan = getPlanConfig(bonusCount);
   const slots = Array.from({ length: targetCount }, (_, index) => index + 1);
   const totalProgress = Math.min(targetCount, bonusCount + validatedCount);
   const remainingVisits = Math.max(0, targetCount - totalProgress);
   const progress = Math.round((totalProgress / targetCount) * 100);
+  const hasBonus = bonusCount > 0;
 
   async function handleGenerate() {
     if (isSubmitting) return;
@@ -109,12 +110,6 @@ export function StreakTracker({
                 style={{ width: `${progress}%` }}
               />
             </div>
-            {bonusCount > 0 && (
-              <p className="text-xs font-medium text-amber-800 dark:text-amber-200">
-                Includes {bonusCount} bonus stamps · {remainingVisits} visits
-                left
-              </p>
-            )}
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <div className="grid grid-cols-5 gap-2.5">
@@ -127,6 +122,8 @@ export function StreakTracker({
                   !isFilled &&
                   pendingCode !== null &&
                   slot === bonusCount + validatedCount + 1;
+                const isMilestone =
+                  !hasBonus && (slot === 5 || slot === 10);
 
                 return (
                   <div
@@ -141,33 +138,69 @@ export function StreakTracker({
                             : `Visit ${slot}`
                     }
                     className={cn(
-                      "flex aspect-square min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg border text-xs font-medium",
+                      "flex aspect-square min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg border text-xs font-medium transition-colors",
                       isBonus
                         ? "border-amber-500/40 bg-amber-100 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200"
                         : isFilled
                           ? "border-emerald-700/20 bg-emerald-600 text-white"
                           : isPending
                             ? "border-dashed border-amber-500 bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300"
-                            : "border-border bg-muted/60 text-muted-foreground"
+                            : "border-border bg-muted/60 text-muted-foreground",
+                      isMilestone && "ring-1 ring-inset ring-primary/40"
                     )}
                   >
-                    {isBonus && (
-                      <Sparkles className="size-4" aria-hidden="true" />
-                    )}
-                    {isFilled && <Check className="size-4" aria-hidden="true" />}
-                    {isPending && (
-                      <Clock className="size-4" aria-hidden="true" />
-                    )}
-                    <span className="leading-none">{slot}</span>
-                    {isBonus && (
-                      <span className="text-[10px] leading-none font-medium">
-                        Bonus
-                      </span>
+                    {isBonus ? (
+                      <>
+                        <Sparkles className="size-4" aria-hidden="true" />
+                        <span className="text-[10px] leading-none font-medium">
+                          Bonus
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        {isFilled && (
+                          <Check className="size-4" aria-hidden="true" />
+                        )}
+                        {isPending && (
+                          <Clock className="size-4" aria-hidden="true" />
+                        )}
+                        <span className="tabular-nums leading-none">{slot}</span>
+                      </>
                     )}
                   </div>
                 );
               })}
             </div>
+
+            {hasBonus ? (
+              <p className="rounded-lg bg-secondary/60 px-3 py-2.5 text-xs font-medium leading-relaxed text-foreground">
+                {bonusCount} bonus stamps prefilled · 10% off at 10th visit
+                {remainingVisits > 0 && (
+                  <span className="font-normal text-muted-foreground">
+                    {" "}
+                    · {remainingVisits} visits left
+                  </span>
+                )}
+              </p>
+            ) : (
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-lg bg-secondary/60 px-3 py-2.5 text-xs text-foreground">
+                <span className="flex items-center gap-1.5 font-medium">
+                  <Sparkles
+                    className="size-3.5 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  Visit 5 · 5% Off
+                </span>
+                <span className="flex items-center gap-1.5 font-medium">
+                  <Sparkles
+                    className="size-3.5 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  Visit 10 · 10% Off
+                </span>
+              </div>
+            )}
+
             <p className="text-xs text-muted-foreground">
               {pendingCode
                 ? "One code can be stamped at a time. Generate your next code after this visit is validated."
