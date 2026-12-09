@@ -1,7 +1,14 @@
 "use client";
 
 import { useMemo } from "react";
-import { Search, User, Users } from "lucide-react";
+import {
+  Award,
+  Clock,
+  Search,
+  Sparkles,
+  User,
+  Users,
+} from "lucide-react";
 
 import { CustomerDetailSheet } from "@/components/admin/customer-detail-sheet";
 import { getPlanConfig } from "@/config/shop";
@@ -34,17 +41,22 @@ export interface SerializedCustomer {
 
 export interface CustomerStats {
   totalCustomers: number;
+  customersWithPhone: number;
   activeStreaks: number;
+  classicCount: number;
+  bonusCount: number;
   completedStreaks: number;
+  totalValidatedVisits: number;
   pendingCodes: number;
 }
 
 const planFilters: { value: PlanFilter; label: string }[] = [
-  { value: "ALL", label: "All" },
-  { value: "CLASSIC", label: "Classic (0 Bonus)" },
-  { value: "BONUS", label: "Express (2 Bonus)" },
-  { value: "COMPLETED", label: "Completed" },
-  { value: "NO_PLAN", label: "No Plan" },
+  { value: "ALL", label: "All Customers" },
+  { value: "PENDING", label: "Pending Code" },
+  { value: "CLASSIC", label: "10-Visit Classic" },
+  { value: "BONUS", label: "10-Visit Express (2 Bonus)" },
+  { value: "COMPLETED", label: "Has Completed Card" },
+  { value: "NO_PLAN", label: "No Active Plan" },
 ];
 
 function planBadge(card: SerializedCustomer["activeCard"]) {
@@ -77,6 +89,8 @@ export function CustomerList({
       if (!matchesSearch) return false;
 
       switch (planFilter) {
+        case "PENDING":
+          return Boolean(customer.activeCard?.pendingCode);
         case "CLASSIC":
           return customer.activeCard?.bonusCount === 0;
         case "BONUS":
@@ -93,28 +107,90 @@ export function CustomerList({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border bg-card px-4 py-3">
-          <p className="text-sm text-muted-foreground">Total Customers</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">
-            {stats.totalCustomers}
-          </p>
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+        <div className="flex flex-col justify-between gap-2 rounded-xl border border-border/80 bg-card p-3.5 sm:p-4">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-muted-foreground sm:text-sm">
+              Customers
+            </p>
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+              <Users className="size-3.5" aria-hidden="true" />
+            </span>
+          </div>
+          <div>
+            <p className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
+              {stats.totalCustomers}
+            </p>
+            <p className="mt-0.5 truncate text-[11px] text-muted-foreground tabular-nums sm:text-xs">
+              {stats.customersWithPhone} with phone
+            </p>
+          </div>
         </div>
-        <div className="rounded-xl border bg-card px-4 py-3">
-          <p className="text-sm text-muted-foreground">Active Streaks</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">
-            {stats.activeStreaks}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {stats.completedStreaks} completed
-          </p>
+
+        <div className="flex flex-col justify-between gap-2 rounded-xl border border-border/80 bg-card p-3.5 sm:p-4">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-muted-foreground sm:text-sm">
+              Active Streaks
+            </p>
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+              <Sparkles className="size-3.5" aria-hidden="true" />
+            </span>
+          </div>
+          <div>
+            <p className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
+              {stats.activeStreaks}
+            </p>
+            <p className="mt-0.5 truncate text-[11px] text-muted-foreground tabular-nums sm:text-xs">
+              {stats.classicCount} Classic · {stats.bonusCount} Express
+            </p>
+          </div>
         </div>
-        <div className="rounded-xl border bg-card px-4 py-3">
-          <p className="text-sm text-muted-foreground">Pending Codes</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">
-            {stats.pendingCodes}
-          </p>
+
+        <div className="flex flex-col justify-between gap-2 rounded-xl border border-border/80 bg-card p-3.5 sm:p-4">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-muted-foreground sm:text-sm">
+              Completed
+            </p>
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+              <Award className="size-3.5" aria-hidden="true" />
+            </span>
+          </div>
+          <div>
+            <p className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
+              {stats.completedStreaks}
+            </p>
+            <p className="mt-0.5 truncate text-[11px] text-muted-foreground tabular-nums sm:text-xs">
+              {stats.totalValidatedVisits} visits stamped
+            </p>
+          </div>
         </div>
+
+        <button
+          type="button"
+          onClick={() =>
+            setPlanFilter(planFilter === "PENDING" ? "ALL" : "PENDING")
+          }
+          className="flex flex-col justify-between gap-2 rounded-xl border border-border/80 bg-card p-3.5 text-left transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-4"
+        >
+          <div className="flex w-full items-center justify-between gap-2">
+            <p className="text-xs font-medium text-muted-foreground sm:text-sm">
+              Pending Codes
+            </p>
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+              <Clock className="size-3.5" aria-hidden="true" />
+            </span>
+          </div>
+          <div className="w-full">
+            <p className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
+              {stats.pendingCodes}
+            </p>
+            <p className="mt-0.5 truncate text-[11px] text-muted-foreground sm:text-xs">
+              {stats.pendingCodes > 0
+                ? "Tap to view waiting"
+                : "All codes cleared"}
+            </p>
+          </div>
+        </button>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -142,8 +218,10 @@ export function CustomerList({
             if (value) setPlanFilter(value as PlanFilter);
           }}
         >
-          <SelectTrigger aria-label="Filter by plan" className="h-11 sm:w-40">
-            <SelectValue placeholder="Filter" />
+          <SelectTrigger aria-label="Filter by plan" className="h-11 w-full sm:w-56">
+            <SelectValue placeholder="Filter">
+              {planFilters.find((f) => f.value === planFilter)?.label}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {planFilters.map((filter) => (
@@ -174,39 +252,60 @@ export function CustomerList({
               <button
                 type="button"
                 onClick={() => openCustomerSheet(customer.id)}
-                className="flex min-h-16 w-full items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-left transition-colors hover:bg-muted/60 focus-visible:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                className="flex w-full flex-col gap-3 rounded-xl border border-border/80 bg-card p-4 text-left transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
               >
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                    <User className="size-4" aria-hidden="true" />
+                <div className="flex w-full items-start justify-between gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                      <User className="size-4" aria-hidden="true" />
+                    </div>
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="truncate text-sm font-medium text-foreground">
+                        {customer.name}
+                      </span>
+                      <span className="truncate text-xs text-muted-foreground">
+                        {customer.email}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex min-w-0 flex-col gap-0.5">
-                    <span className="truncate text-sm font-medium">
-                      {customer.name}
+
+                  <div className="shrink-0 text-right">
+                    <span className="text-sm font-semibold tabular-nums text-foreground">
+                      {customer.activeCard
+                        ? `${customer.activeCard.validatedCount} / ${customer.activeCard.targetCount}`
+                        : "—"}
                     </span>
-                    <span className="truncate text-xs text-muted-foreground">
-                      {customer.email}
-                    </span>
+                    <p className="text-[11px] text-muted-foreground">
+                      check-ins
+                    </p>
                   </div>
                 </div>
 
-                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                  {customer.completedCardsCount > 0 && (
-                    <Badge variant="secondary">Completed</Badge>
-                  )}
-                  {customer.activeCard?.pendingCode && (
-                    <Badge variant="outline">
-                      Pending · {customer.activeCard.pendingCode}
+                <div className="grid w-full grid-cols-2 items-center gap-2 border-t border-border/60 pt-2.5">
+                  <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                    <Badge variant="outline" className="max-w-full truncate">
+                      {planBadge(customer.activeCard)}
                     </Badge>
-                  )}
-                  <Badge variant="outline">
-                    {planBadge(customer.activeCard)}
-                  </Badge>
-                  <span className="min-w-14 text-right text-sm tabular-nums text-muted-foreground">
-                    {customer.activeCard
-                      ? `${customer.activeCard.validatedCount} / ${customer.activeCard.targetCount}`
-                      : "—"}
-                  </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-end gap-1.5">
+                    {customer.activeCard?.pendingCode && (
+                      <Badge variant="outline" className="font-mono text-xs">
+                        {customer.activeCard.pendingCode}
+                      </Badge>
+                    )}
+                    {customer.completedCardsCount > 0 && (
+                      <Badge variant="secondary" className="tabular-nums">
+                        {customer.completedCardsCount} completed
+                      </Badge>
+                    )}
+                    {!customer.activeCard?.pendingCode &&
+                      customer.completedCardsCount === 0 && (
+                        <span className="truncate text-xs text-muted-foreground tabular-nums">
+                          {customer.phoneNumber ?? "No pending code"}
+                        </span>
+                      )}
+                  </div>
                 </div>
               </button>
             </li>

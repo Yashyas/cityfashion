@@ -1,6 +1,12 @@
 import { create } from "zustand";
 
-export type PlanFilter = "ALL" | "CLASSIC" | "BONUS" | "COMPLETED" | "NO_PLAN";
+export type PlanFilter =
+  | "ALL"
+  | "CLASSIC"
+  | "BONUS"
+  | "PENDING"
+  | "COMPLETED"
+  | "NO_PLAN";
 
 export interface ValidationLogEntry {
   code: string;

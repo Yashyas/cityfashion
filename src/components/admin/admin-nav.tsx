@@ -93,8 +93,8 @@ export function AdminNav() {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/85">
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:px-6 lg:px-8">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:px-6 md:flex-nowrap lg:px-8">
+        <div className="order-1 flex min-w-0 items-center gap-2">
           <ShieldCheck
             className="size-5 shrink-0 text-primary"
             aria-hidden="true"
@@ -105,58 +105,56 @@ export function AdminNav() {
           </span>
         </div>
 
-        <div className="order-3 flex w-full items-center justify-between gap-2 sm:order-none sm:w-auto sm:justify-end">
-          <nav
-            aria-label="Admin sections"
-            className="flex min-w-0 flex-1 gap-1 sm:flex-none"
+        <nav
+          aria-label="Admin sections"
+          className="order-3 grid w-full grid-cols-2 gap-1.5 border-t border-border/60 pt-2 md:order-2 md:ml-auto md:flex md:w-auto md:items-center md:gap-1 md:border-t-0 md:pt-0"
+        >
+          {tabs.map((tab) => {
+            const isActive = pathname === tab.href;
+            const Icon = tab.icon;
+
+            return (
+              <Link
+                key={tab.href}
+                href={tab.href}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "flex h-11 min-w-0 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  isActive
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                )}
+              >
+                <Icon className="size-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">{tab.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="order-2 flex shrink-0 items-center gap-1 md:order-3">
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-11 gap-2 px-2.5 sm:px-3"
+            onClick={() => setIsPasswordDialogOpen(true)}
+            aria-label="Change password"
           >
-            {tabs.map((tab) => {
-              const isActive = pathname === tab.href;
-              const Icon = tab.icon;
+            <KeyRound className="size-4" aria-hidden="true" />
+            <span className="hidden lg:inline">Change Password</span>
+          </Button>
 
-              return (
-                <Link
-                  key={tab.href}
-                  href={tab.href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={cn(
-                    "flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none",
-                    isActive
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  )}
-                >
-                  <Icon className="size-4" aria-hidden="true" />
-                  {tab.label}
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="flex shrink-0 items-center gap-1">
-            <Button
-              type="button"
-              variant="ghost"
-              className="h-11 gap-2 px-2 sm:px-3"
-              onClick={() => setIsPasswordDialogOpen(true)}
-              aria-label="Change password"
-            >
-              <KeyRound aria-hidden="true" />
-              <span className="hidden sm:inline">Change Password</span>
-            </Button>
-
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="size-11"
-              onClick={() => setIsLogoutDialogOpen(true)}
-              disabled={isSigningOut}
-              aria-label="Sign out"
-            >
-              <LogOut aria-hidden="true" />
-            </Button>
-          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-11"
+            onClick={() => setIsLogoutDialogOpen(true)}
+            disabled={isSigningOut}
+            aria-label="Sign out"
+          >
+            <LogOut className="size-4" aria-hidden="true" />
+          </Button>
         </div>
       </div>
 

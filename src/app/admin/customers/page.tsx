@@ -66,14 +66,37 @@ export default async function CustomersPage() {
     };
   });
 
+  const totalValidatedVisits = users.reduce(
+    (sum, user) =>
+      sum +
+      user.streakCards.reduce(
+        (cardSum, card) =>
+          cardSum +
+          card.checkIns.filter((checkIn) => checkIn.status === "VALIDATED")
+            .length,
+        0
+      ),
+    0
+  );
+
   const stats: CustomerStats = {
     totalCustomers: customers.length,
+    customersWithPhone: customers.filter((customer) =>
+      Boolean(customer.phoneNumber)
+    ).length,
     activeStreaks: customers.filter((customer) => customer.activeCard !== null)
       .length,
+    classicCount: customers.filter(
+      (customer) => customer.activeCard?.bonusCount === 0
+    ).length,
+    bonusCount: customers.filter(
+      (customer) => (customer.activeCard?.bonusCount ?? 0) >= 2
+    ).length,
     completedStreaks: customers.reduce(
       (sum, customer) => sum + customer.completedCardsCount,
       0
     ),
+    totalValidatedVisits,
     pendingCodes: customers.filter((customer) => customer.activeCard?.pendingCode)
       .length,
   };
