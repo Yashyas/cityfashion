@@ -25,10 +25,17 @@ export function StoreCatalog() {
     useState<CatalogCategory | null>(null);
 
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="font-serif text-2xl leading-tight text-foreground">
-        In-Store Categories
-      </h2>
+    <section className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2 max-w-2xl">
+        <h2 className="font-serif text-3xl sm:text-4xl tracking-tight text-foreground">
+          In-Store Categories
+        </h2>
+        <p className="text-base leading-relaxed text-muted-foreground">
+          Every rack is stocked for daily wear, office tailoring, and weekend
+          layering. Tap any category below to view the fabrics, fits, and
+          styles currently available on the floor.
+        </p>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-5">
@@ -45,12 +52,17 @@ export function StoreCatalog() {
               key={category.id}
               type="button"
               onClick={() => setActiveCategory(category)}
-              className="flex min-h-24 flex-col items-start justify-between gap-3 rounded-xl border border-border/80 bg-card p-4 text-left transition-colors hover:border-primary/40 hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="flex min-h-28 flex-col items-start justify-between gap-2 rounded-xl border border-border/80 bg-card p-4 text-left transition-colors hover:border-primary/40 hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
-              <span className="font-serif text-base leading-snug text-foreground">
-                {category.name}
-              </span>
-              <span className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+              <div className="flex flex-col gap-1">
+                <span className="font-serif text-lg leading-snug text-foreground">
+                  {category.name}
+                </span>
+                <span className="hidden sm:block text-xs leading-relaxed text-muted-foreground line-clamp-2">
+                  {category.summary}
+                </span>
+              </div>
+              <span className="flex items-center gap-1.5 text-xs font-medium text-foreground tabular-nums">
                 {category.items.length} styles
                 <ArrowUpRight
                   className="size-3.5 shrink-0 text-primary"

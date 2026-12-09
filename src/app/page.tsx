@@ -144,9 +144,17 @@ export default async function HomePage() {
           className="scroll-mt-20 border-t border-border/80"
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 flex flex-col gap-8">
-            <h2 className="font-serif text-3xl sm:text-4xl tracking-tight text-foreground">
-              In-Store Streak Cards
-            </h2>
+            <div className="flex flex-col gap-2 max-w-2xl">
+              <h2 className="font-serif text-3xl sm:text-4xl tracking-tight text-foreground">
+                In-Store Streak Cards
+              </h2>
+              <p className="text-base leading-relaxed text-muted-foreground">
+                Pick a 10-visit digital punch card with no expiry or daily
+                streak reset. Generate a 6-character code at checkout, show it
+                at the billing counter to stamp your card, and unlock instant
+                discounts on your purchases.
+              </p>
+            </div>
             <StreakShowcase
               isLoggedIn={session !== null}
               userRole={userRole}
@@ -157,22 +165,30 @@ export default async function HomePage() {
 
         <section id="visit" className="scroll-mt-20 border-t border-border/80">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 flex flex-col gap-8">
-            <h2 className="font-serif text-3xl sm:text-4xl tracking-tight text-foreground">
-              Visit Us
-            </h2>
+            <div className="flex flex-col gap-2 max-w-2xl">
+              <h2 className="font-serif text-3xl sm:text-4xl tracking-tight text-foreground">
+                Visit Us
+              </h2>
+              <p className="text-base leading-relaxed text-muted-foreground">
+                Drop by our MG Road store for fittings, alterations, and new
+                seasonal arrivals, or reach the counter team directly by phone
+                or WhatsApp before you visit.
+              </p>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="flex flex-col gap-2 rounded-xl border border-border/80 bg-card p-6">
                 <h3 className="font-serif text-xl text-foreground">
                   Store Location
                 </h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {SHOP_CONFIG.address}
-                </p>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {SHOP_CONFIG.city}
+                <p className="text-sm leading-relaxed text-foreground">
+                  {SHOP_CONFIG.address}, {SHOP_CONFIG.city}
                 </p>
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   {SHOP_CONFIG.hours}
+                </p>
+                <p className="pt-1 text-xs leading-relaxed text-muted-foreground">
+                  Walk-in alterations and trouser hemming available during all
+                  store hours.
                 </p>
               </div>
 
@@ -180,9 +196,13 @@ export default async function HomePage() {
                 <h3 className="font-serif text-xl text-foreground">
                   Phone &amp; WhatsApp
                 </h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  Call or message the floor desk to check size availability or
+                  hold an item for pickup.
+                </p>
                 <a
                   href={SHOP_CONFIG.phoneHref}
-                  className="inline-flex min-h-11 items-center text-sm text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                  className="inline-flex min-h-11 items-center text-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
                   {SHOP_CONFIG.phone}
                 </a>
@@ -192,7 +212,7 @@ export default async function HomePage() {
                   rel="noopener noreferrer"
                   className={buttonVariants({
                     variant: "outline",
-                    className: "mt-2 h-11 w-full",
+                    className: "mt-1 h-11 w-full",
                   })}
                 >
                   Message on WhatsApp
