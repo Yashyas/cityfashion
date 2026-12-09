@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { LogoutConfirmDialog } from "@/components/logout-confirm-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SHOP_CONFIG } from "@/config/shop";
@@ -24,12 +25,14 @@ const NAV_ITEMS = [
 export function PublicHeader({ userRole, userName }: PublicHeaderProps) {
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
 
   async function handleSignOut() {
     setIsSigningOut(true);
     try {
       await authClient.signOut();
       useTrackerStore.getState().reset();
+      setIsLogoutDialogOpen(false);
       router.refresh();
     } finally {
       setIsSigningOut(false);
@@ -87,7 +90,7 @@ export function PublicHeader({ userRole, userName }: PublicHeaderProps) {
               <Button
                 type="button"
                 variant="ghost"
-                onClick={handleSignOut}
+                onClick={() => setIsLogoutDialogOpen(true)}
                 disabled={isSigningOut}
                 className="h-11 px-3 text-sm text-muted-foreground hover:text-foreground sm:px-4"
               >
@@ -118,6 +121,13 @@ export function PublicHeader({ userRole, userName }: PublicHeaderProps) {
           )}
         </div>
       </div>
+
+      <LogoutConfirmDialog
+        open={isLogoutDialogOpen}
+        onOpenChange={setIsLogoutDialogOpen}
+        onConfirm={handleSignOut}
+        isSigningOut={isSigningOut}
+      />
     </header>
   );
 }

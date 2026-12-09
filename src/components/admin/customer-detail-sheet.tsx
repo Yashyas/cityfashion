@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Eye, EyeOff, KeyRound, MessageCircle, User } from "lucide-react";
+import { Eye, EyeOff, KeyRound, User } from "lucide-react";
+import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { toast } from "sonner";
 
 import { adminResetPasswordAction } from "@/actions/admin.actions";
@@ -162,9 +163,9 @@ export function CustomerDetailSheet() {
                   href={whatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={buttonVariants({ className: "h-11 w-full" })}
+                  className={buttonVariants({ className: "h-11 w-full gap-2" })}
                 >
-                  <MessageCircle aria-hidden="true" />
+                  <WhatsAppIcon />
                   Message on WhatsApp
                 </a>
               )}

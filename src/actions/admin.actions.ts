@@ -162,12 +162,20 @@ export async function adminResetPasswordAction(input: {
   }
 
   try {
+    const reqHeaders = await headers();
     await auth.api.setUserPassword({
       body: {
         userId: parsed.data.userId,
         newPassword: parsed.data.newPassword,
       },
-      headers: await headers(),
+      headers: reqHeaders,
+    });
+
+    await auth.api.revokeUserSessions({
+      body: {
+        userId: parsed.data.userId,
+      },
+      headers: reqHeaders,
     });
 
     return { ok: true, data: { userId: parsed.data.userId } };
@@ -208,7 +216,7 @@ export async function changeAdminOwnPasswordAction(input: {
       body: {
         currentPassword: parsed.data.currentPassword,
         newPassword: parsed.data.newPassword,
-        revokeOtherSessions: false,
+        revokeOtherSessions: true,
       },
       headers: await headers(),
     });

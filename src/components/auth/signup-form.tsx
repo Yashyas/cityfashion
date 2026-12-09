@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff, Store } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Loader2, Store } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -30,9 +30,21 @@ export function SignupForm() {
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
+
+  useEffect(() => {
+    router.prefetch("/");
+    return () => {
+      setIsPending(false);
+      setIsRedirecting(false);
+      setPassword("");
+      setError(null);
+    };
+  }, [router]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isPending || isRedirecting) return;
     setError(null);
     setPhoneError(null);
 
@@ -65,20 +77,23 @@ export function SignupForm() {
           result.error.message ?? "Could not create your account. Please try again.";
         setError(message);
         toast.error(message);
+        setIsPending(false);
         return;
       }
 
+      setIsRedirecting(true);
       toast.success("Account created!");
-      router.push("/");
+      router.replace("/");
       router.refresh();
     } catch {
       const message = "Something went wrong. Please try again.";
       setError(message);
       toast.error(message);
-    } finally {
       setIsPending(false);
     }
   }
+
+  const isBusy = isPending || isRedirecting;
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-8 sm:py-12">
@@ -214,11 +229,20 @@ export function SignupForm() {
               <Button
                 type="submit"
                 size="lg"
-                disabled={isPending}
+                disabled={isBusy}
                 className="h-11 min-h-11 w-full gap-2"
               >
-                {isPending ? "Creating account" : "Create account"}
-                <ArrowRight className="size-4" aria-hidden="true" />
+                {isBusy ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    {isRedirecting ? "Redirecting..." : "Creating account..."}
+                  </>
+                ) : (
+                  <>
+                    Create account
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </>
+                )}
               </Button>
             </form>
           </CardContent>

@@ -279,7 +279,7 @@ export async function changeCustomerPasswordAction(input: {
       body: {
         currentPassword: parsed.data.currentPassword,
         newPassword: parsed.data.newPassword,
-        revokeOtherSessions: false,
+        revokeOtherSessions: true,
       },
       headers: await headers(),
     });

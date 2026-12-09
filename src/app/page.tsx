@@ -6,6 +6,7 @@ import { PublicHeader } from "@/components/customer/public-header";
 import { StoreCatalog } from "@/components/customer/store-catalog";
 import { StreakShowcase } from "@/components/customer/streak-showcase";
 import { buttonVariants } from "@/components/ui/button";
+import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { SHOP_CONFIG } from "@/config/shop";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
@@ -212,9 +213,10 @@ export default async function HomePage() {
                   rel="noopener noreferrer"
                   className={buttonVariants({
                     variant: "outline",
-                    className: "mt-1 h-11 w-full",
+                    className: "mt-1 h-11 w-full gap-2",
                   })}
                 >
+                  <WhatsAppIcon />
                   Message on WhatsApp
                 </a>
               </div>

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff, Store } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Loader2, Store } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -27,9 +27,22 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
+
+  useEffect(() => {
+    router.prefetch("/");
+    router.prefetch("/admin/validate");
+    return () => {
+      setIsPending(false);
+      setIsRedirecting(false);
+      setPassword("");
+      setError(null);
+    };
+  }, [router]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isPending || isRedirecting) return;
     setError(null);
     setIsPending(true);
 
@@ -41,6 +54,7 @@ export function LoginForm() {
           result.error.message ?? "Unable to sign in. Check your details and try again.";
         setError(message);
         toast.error(message);
+        setIsPending(false);
         return;
       }
 
@@ -49,16 +63,18 @@ export function LoginForm() {
       const role =
         result.data?.user?.role ?? (await authClient.getSession()).data?.user?.role;
 
-      router.push(role === "admin" ? "/admin/validate" : "/");
+      setIsRedirecting(true);
+      router.replace(role === "admin" ? "/admin/validate" : "/");
       router.refresh();
     } catch {
       const message = "Something went wrong. Please try again.";
       setError(message);
       toast.error(message);
-    } finally {
       setIsPending(false);
     }
   }
+
+  const isBusy = isPending || isRedirecting;
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-8 sm:py-12">
@@ -146,11 +162,20 @@ export function LoginForm() {
               <Button
                 type="submit"
                 size="lg"
-                disabled={isPending}
+                disabled={isBusy}
                 className="h-11 min-h-11 w-full gap-2"
               >
-                {isPending ? "Signing in" : "Sign in"}
-                <ArrowRight className="size-4" aria-hidden="true" />
+                {isBusy ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    {isRedirecting ? "Redirecting..." : "Signing in..."}
+                  </>
+                ) : (
+                  <>
+                    Sign in
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </>
+                )}
               </Button>
             </form>
           </CardContent>

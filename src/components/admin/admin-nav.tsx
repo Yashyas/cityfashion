@@ -17,6 +17,7 @@ import { toast } from "sonner";
 
 import { changeAdminOwnPasswordAction } from "@/actions/admin.actions";
 import { SHOP_CONFIG } from "@/config/shop";
+import { LogoutConfirmDialog } from "@/components/logout-confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
@@ -53,9 +54,14 @@ export function AdminNav() {
 
   async function handleSignOut() {
     setIsSigningOut(true);
-    await authClient.signOut();
-    router.push("/login");
-    router.refresh();
+    try {
+      await authClient.signOut();
+      setIsLogoutDialogOpen(false);
+      router.replace("/");
+      router.refresh();
+    } finally {
+      setIsSigningOut(false);
+    }
   }
 
   function resetPasswordForm() {
@@ -279,46 +285,12 @@ export function AdminNav() {
         </DialogContent>
       </Dialog>
 
-      <Dialog
+      <LogoutConfirmDialog
         open={isLogoutDialogOpen}
-        onOpenChange={(open) => {
-          if (isSigningOut) return;
-          setIsLogoutDialogOpen(open);
-        }}
-      >
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="font-serif text-xl">Sign out</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to logout?
-            </DialogDescription>
-          </DialogHeader>
-
-          <DialogFooter>
-            <DialogClose
-              render={
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="h-11"
-                  disabled={isSigningOut}
-                />
-              }
-            >
-              Cancel
-            </DialogClose>
-            <Button
-              type="button"
-              className="h-11"
-              onClick={handleSignOut}
-              disabled={isSigningOut}
-            >
-              <LogOut aria-hidden="true" />
-              {isSigningOut ? "Signing out…" : "Yes, Logout"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        onOpenChange={setIsLogoutDialogOpen}
+        onConfirm={handleSignOut}
+        isSigningOut={isSigningOut}
+      />
     </header>
   );
 }

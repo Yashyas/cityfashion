@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
+import { LogoutConfirmDialog } from "@/components/logout-confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SHOP_CONFIG } from "@/config/shop";
@@ -21,13 +22,15 @@ export function CustomerHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
 
   async function handleSignOut() {
     setIsSigningOut(true);
     try {
       await authClient.signOut();
       useTrackerStore.getState().reset();
-      router.push("/login");
+      setIsLogoutDialogOpen(false);
+      router.replace("/");
       router.refresh();
     } finally {
       setIsSigningOut(false);
@@ -36,17 +39,17 @@ export function CustomerHeader() {
 
   return (
     <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 sm:h-14 sm:flex-nowrap sm:gap-2 sm:px-6 sm:py-0 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-1.5 px-3 sm:gap-2 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex h-11 min-w-0 basis-full items-center font-serif text-xl leading-none text-foreground sm:basis-auto"
+          className="flex h-11 min-w-0 shrink items-center font-serif text-base leading-none text-foreground sm:text-xl"
         >
           <span className="block truncate">{SHOP_CONFIG.name}</span>
         </Link>
 
         <nav
           aria-label="Main"
-          className="flex shrink-0 items-center gap-1 sm:ml-auto sm:gap-2"
+          className="flex shrink-0 items-center gap-0.5 sm:ml-auto sm:gap-2"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = pathname === item.href;
@@ -69,21 +72,28 @@ export function CustomerHeader() {
           })}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1 sm:ml-0 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
           <ThemeToggle />
           <Button
             type="button"
             variant="ghost"
-            onClick={handleSignOut}
+            onClick={() => setIsLogoutDialogOpen(true)}
             disabled={isSigningOut}
             aria-label="Sign out"
             className="h-11 shrink-0 gap-1.5 px-2 text-xs text-muted-foreground hover:text-foreground sm:px-3 sm:text-sm"
           >
             <LogOut className="size-4" aria-hidden="true" />
-            <span className="hidden min-[360px]:inline">Sign out</span>
+            <span className="hidden sm:inline">Sign out</span>
           </Button>
         </div>
       </div>
+
+      <LogoutConfirmDialog
+        open={isLogoutDialogOpen}
+        onOpenChange={setIsLogoutDialogOpen}
+        onConfirm={handleSignOut}
+        isSigningOut={isSigningOut}
+      />
     </header>
   );
 }
