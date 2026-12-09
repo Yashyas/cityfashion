@@ -4,9 +4,14 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
+import { getPlanConfig } from "@/config/shop";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { CHECKIN_CODE_REGEX, normalizeCode } from "@/lib/code-generator";
+import type {
+  CustomerStats,
+  SerializedCustomer,
+} from "@/stores/use-admin-store";
 
 type ActionResult<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -212,5 +217,110 @@ export async function changeAdminOwnPasswordAction(input: {
         ? err.message
         : "Current password is incorrect or could not update password.";
     return { ok: false, error: message };
+  }
+}
+
+
+export async function getAdminCustomersAction(): Promise<
+  ActionResult<{ customers: SerializedCustomer[]; stats: CustomerStats }>
+> {
+  const session = await getSession();
+  if (!session || session.user.role !== "admin") {
+    return { ok: false, error: "Unauthorized. Admin access required." };
+  }
+
+  try {
+    const users = await prisma.user.findMany({
+      where: { role: "user" },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phoneNumber: true,
+        createdAt: true,
+        streakCards: {
+          orderBy: { createdAt: "desc" },
+          select: {
+            targetCount: true,
+            bonusCount: true,
+            status: true,
+            checkIns: { select: { code: true, status: true } },
+          },
+        },
+      },
+    });
+
+    const customers: SerializedCustomer[] = users.map((user) => {
+      const activeCard = user.streakCards.find(
+        (card) => card.status === "ACTIVE"
+      );
+
+      return {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phoneNumber: user.phoneNumber,
+        createdAt: user.createdAt.toISOString(),
+        completedCardsCount: user.streakCards.filter(
+          (card) => card.status === "COMPLETED"
+        ).length,
+        activeCard: activeCard
+          ? {
+              targetCount: getPlanConfig(activeCard.bonusCount).targetCount,
+              bonusCount: activeCard.bonusCount,
+              validatedCount:
+                activeCard.bonusCount +
+                activeCard.checkIns.filter(
+                  (checkIn) => checkIn.status === "VALIDATED"
+                ).length,
+              pendingCode:
+                activeCard.checkIns.find(
+                  (checkIn) => checkIn.status === "PENDING"
+                )?.code ?? null,
+            }
+          : null,
+      };
+    });
+
+    const totalValidatedVisits = users.reduce(
+      (sum, user) =>
+        sum +
+        user.streakCards.reduce(
+          (cardSum, card) =>
+            cardSum +
+            card.checkIns.filter((checkIn) => checkIn.status === "VALIDATED")
+              .length,
+          0
+        ),
+      0
+    );
+
+    const stats: CustomerStats = {
+      totalCustomers: customers.length,
+      customersWithPhone: customers.filter((customer) =>
+        Boolean(customer.phoneNumber)
+      ).length,
+      activeStreaks: customers.filter((customer) => customer.activeCard !== null)
+        .length,
+      classicCount: customers.filter(
+        (customer) => customer.activeCard?.bonusCount === 0
+      ).length,
+      bonusCount: customers.filter(
+        (customer) => (customer.activeCard?.bonusCount ?? 0) >= 2
+      ).length,
+      completedStreaks: customers.reduce(
+        (sum, customer) => sum + customer.completedCardsCount,
+        0
+      ),
+      totalValidatedVisits,
+      pendingCodes: customers.filter(
+        (customer) => customer.activeCard?.pendingCode
+      ).length,
+    };
+
+    return { ok: true, data: { customers, stats } };
+  } catch {
+    return { ok: false, error: "Could not load customers." };
   }
 }

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { SHOP_CONFIG } from "@/config/shop";
 import { authClient } from "@/lib/auth-client";
+import { useTrackerStore } from "@/stores/use-tracker-store";
 
 interface PublicHeaderProps {
   userRole: "user" | "admin" | null;
@@ -27,6 +28,7 @@ export function PublicHeader({ userRole, userName }: PublicHeaderProps) {
     setIsSigningOut(true);
     try {
       await authClient.signOut();
+      useTrackerStore.getState().reset();
       router.refresh();
     } finally {
       setIsSigningOut(false);

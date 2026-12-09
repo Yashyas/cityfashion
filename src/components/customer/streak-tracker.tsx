@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Check, Clock, RefreshCw, Sparkles, Ticket } from "lucide-react";
 import { generateCheckInCodeAction } from "@/actions/tracker.actions";
@@ -18,6 +17,7 @@ interface StreakTrackerProps {
   bonusCount: number;
   validatedCount: number;
   initialPendingCode: string | null;
+  onRefresh?: () => Promise<void> | void;
 }
 
 export function StreakTracker({
@@ -25,8 +25,8 @@ export function StreakTracker({
   bonusCount,
   validatedCount,
   initialPendingCode,
+  onRefresh,
 }: StreakTrackerProps) {
-  const router = useRouter();
   const pendingCode = useTrackerStore((state) => state.pendingCode);
   const setPendingCode = useTrackerStore((state) => state.setPendingCode);
   const isSubmitting = useTrackerStore((state) => state.isSubmitting);
@@ -60,12 +60,16 @@ export function StreakTracker({
           ? "Your check-in code is ready."
           : "Check-in code generated."
       );
-      router.refresh();
+      await onRefresh?.();
     } catch {
       toast.error("Could not generate a code. Please try again.");
     } finally {
       setSubmitting(false);
     }
+  }
+
+  async function handleRefresh() {
+    await onRefresh?.();
   }
 
   return (
@@ -236,7 +240,7 @@ export function StreakTracker({
                 type="button"
                 variant="outline"
                 className="h-11 w-full"
-                onClick={() => router.refresh()}
+                onClick={handleRefresh}
               >
                 <RefreshCw className="size-4" aria-hidden="true" />
                 Refresh Status

@@ -7,11 +7,29 @@ const globalForPrisma = globalThis as unknown as {
   pgPool: Pool | undefined;
 };
 
+function normalizeConnectionString(rawUrl: string): string {
+  try {
+    const url = new URL(rawUrl);
+    const sslMode = url.searchParams.get("sslmode");
+    if (
+      sslMode &&
+      ["prefer", "require", "verify-ca"].includes(sslMode) &&
+      !url.searchParams.has("uselibpqcompat")
+    ) {
+      url.searchParams.set("sslmode", "verify-full");
+    }
+    return url.toString();
+  } catch {
+    return rawUrl;
+  }
+}
+
 function createPrismaClient(): PrismaClient {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) {
+  const rawUrl = process.env.DATABASE_URL;
+  if (!rawUrl) {
     throw new Error("DATABASE_URL environment variable is not set.");
   }
+  const connectionString = normalizeConnectionString(rawUrl);
   const pool =
     globalForPrisma.pgPool ??
     new Pool({

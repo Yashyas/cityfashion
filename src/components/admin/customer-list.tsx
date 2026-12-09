@@ -1,18 +1,22 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Award,
   Clock,
+  RefreshCw,
   Search,
   Sparkles,
   User,
   Users,
 } from "lucide-react";
+import { toast } from "sonner";
 
+import { getAdminCustomersAction } from "@/actions/admin.actions";
 import { CustomerDetailSheet } from "@/components/admin/customer-detail-sheet";
 import { getPlanConfig } from "@/config/shop";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -22,33 +26,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useAdminStore, type PlanFilter } from "@/stores/use-admin-store";
-
-export interface SerializedCustomer {
-  id: string;
-  name: string;
-  email: string;
-  phoneNumber: string | null;
-  createdAt: string;
-  completedCardsCount: number;
-  activeCard: {
-    targetCount: number;
-    bonusCount: number;
-    validatedCount: number;
-    pendingCode: string | null;
-  } | null;
-}
-
-export interface CustomerStats {
-  totalCustomers: number;
-  customersWithPhone: number;
-  activeStreaks: number;
-  classicCount: number;
-  bonusCount: number;
-  completedStreaks: number;
-  totalValidatedVisits: number;
-  pendingCodes: number;
-}
+import {
+  useAdminStore,
+  type CustomerStats,
+  type PlanFilter,
+  type SerializedCustomer,
+} from "@/stores/use-admin-store";
 
 const planFilters: { value: PlanFilter; label: string }[] = [
   { value: "ALL", label: "All Customers" },
@@ -59,23 +42,110 @@ const planFilters: { value: PlanFilter; label: string }[] = [
   { value: "NO_PLAN", label: "No Active Plan" },
 ];
 
+const emptyStats: CustomerStats = {
+  totalCustomers: 0,
+  customersWithPhone: 0,
+  activeStreaks: 0,
+  classicCount: 0,
+  bonusCount: 0,
+  completedStreaks: 0,
+  totalValidatedVisits: 0,
+  pendingCodes: 0,
+};
+
 function planBadge(card: SerializedCustomer["activeCard"]) {
   if (!card) return "No Plan";
   return getPlanConfig(card.bonusCount).title;
 }
 
-export function CustomerList({
-  customers,
-  stats,
-}: {
-  customers: SerializedCustomer[];
-  stats: CustomerStats;
-}) {
+function CustomerListSkeleton() {
+  return (
+    <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading customers">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div
+            key={index}
+            className="flex flex-col justify-between gap-2 rounded-xl border border-border/80 bg-card p-3.5 sm:p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="h-3 w-20 animate-pulse rounded bg-muted sm:h-4" />
+              <div className="size-7 shrink-0 animate-pulse rounded-lg bg-muted" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <div className="h-6 w-14 animate-pulse rounded bg-muted sm:h-7" />
+              <div className="h-3 w-24 animate-pulse rounded bg-muted" />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div
+            key={index}
+            className="flex flex-col gap-3 rounded-xl border border-border/80 bg-card p-4"
+          >
+            <div className="flex w-full items-center gap-3">
+              <div className="size-9 shrink-0 animate-pulse rounded-full bg-muted" />
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <div className="h-3.5 w-32 animate-pulse rounded bg-muted" />
+                <div className="h-3 w-48 max-w-full animate-pulse rounded bg-muted" />
+              </div>
+              <div className="h-4 w-12 shrink-0 animate-pulse rounded bg-muted" />
+            </div>
+            <div className="flex w-full items-center justify-between gap-2 border-t border-border/60 pt-2.5">
+              <div className="h-6 w-24 animate-pulse rounded-md bg-muted" />
+              <div className="h-6 w-20 animate-pulse rounded-md bg-muted" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function CustomerList() {
+  const hasLoadedCustomers = useAdminStore((state) => state.hasLoadedCustomers);
+  const isCustomersStale = useAdminStore((state) => state.isCustomersStale);
+  const customers = useAdminStore((state) => state.customers);
+  const stats = useAdminStore((state) => state.stats);
+  const setCustomersData = useAdminStore((state) => state.setCustomersData);
   const searchQuery = useAdminStore((state) => state.searchQuery);
   const planFilter = useAdminStore((state) => state.planFilter);
   const setSearchQuery = useAdminStore((state) => state.setSearchQuery);
   const setPlanFilter = useAdminStore((state) => state.setPlanFilter);
   const openCustomerSheet = useAdminStore((state) => state.openCustomerSheet);
+
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const loadCustomers = useCallback(async () => {
+    try {
+      const res = await getAdminCustomersAction();
+      if (res.ok) {
+        setCustomersData(res.data.customers, res.data.stats);
+      } else {
+        toast.error("Could not load customers", { description: res.error });
+      }
+    } catch {
+      toast.error("Could not load customers", {
+        description: "Please try again.",
+      });
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [setCustomersData]);
+
+  useEffect(() => {
+    if (!hasLoadedCustomers || isCustomersStale) {
+      void loadCustomers();
+    }
+  }, [hasLoadedCustomers, isCustomersStale, loadCustomers]);
+
+  function handleRefresh() {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    void loadCustomers();
+  }
 
   const filteredCustomers = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -105,6 +175,13 @@ export function CustomerList({
     });
   }, [customers, searchQuery, planFilter]);
 
+  // Only the very first visit shows a skeleton. Cached data renders instantly.
+  if (!hasLoadedCustomers && !stats) {
+    return <CustomerListSkeleton />;
+  }
+
+  const currentStats = stats ?? emptyStats;
+
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
@@ -119,10 +196,10 @@ export function CustomerList({
           </div>
           <div>
             <p className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
-              {stats.totalCustomers}
+              {currentStats.totalCustomers}
             </p>
             <p className="mt-0.5 truncate text-[11px] text-muted-foreground tabular-nums sm:text-xs">
-              {stats.customersWithPhone} with phone
+              {currentStats.customersWithPhone} with phone
             </p>
           </div>
         </div>
@@ -138,10 +215,10 @@ export function CustomerList({
           </div>
           <div>
             <p className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
-              {stats.activeStreaks}
+              {currentStats.activeStreaks}
             </p>
             <p className="mt-0.5 truncate text-[11px] text-muted-foreground tabular-nums sm:text-xs">
-              {stats.classicCount} Classic · {stats.bonusCount} Express
+              {currentStats.classicCount} Classic · {currentStats.bonusCount} Express
             </p>
           </div>
         </div>
@@ -157,10 +234,10 @@ export function CustomerList({
           </div>
           <div>
             <p className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
-              {stats.completedStreaks}
+              {currentStats.completedStreaks}
             </p>
             <p className="mt-0.5 truncate text-[11px] text-muted-foreground tabular-nums sm:text-xs">
-              {stats.totalValidatedVisits} visits stamped
+              {currentStats.totalValidatedVisits} visits stamped
             </p>
           </div>
         </div>
@@ -182,10 +259,10 @@ export function CustomerList({
           </div>
           <div className="w-full">
             <p className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
-              {stats.pendingCodes}
+              {currentStats.pendingCodes}
             </p>
             <p className="mt-0.5 truncate text-[11px] text-muted-foreground sm:text-xs">
-              {stats.pendingCodes > 0
+              {currentStats.pendingCodes > 0
                 ? "Tap to view waiting"
                 : "All codes cleared"}
             </p>
@@ -212,25 +289,42 @@ export function CustomerList({
           />
         </div>
 
-        <Select
-          value={planFilter}
-          onValueChange={(value) => {
-            if (value) setPlanFilter(value as PlanFilter);
-          }}
-        >
-          <SelectTrigger aria-label="Filter by plan" className="h-11 w-full sm:w-56">
-            <SelectValue placeholder="Filter">
-              {planFilters.find((f) => f.value === planFilter)?.label}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {planFilters.map((filter) => (
-              <SelectItem key={filter.value} value={filter.value}>
-                {filter.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex items-center gap-2 sm:w-auto">
+          <Select
+            value={planFilter}
+            onValueChange={(value) => {
+              if (value) setPlanFilter(value as PlanFilter);
+            }}
+          >
+            <SelectTrigger aria-label="Filter by plan" className="h-11 flex-1 sm:w-56 sm:flex-none">
+              <SelectValue placeholder="Filter">
+                {planFilters.find((f) => f.value === planFilter)?.label}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {planFilters.map((filter) => (
+                <SelectItem key={filter.value} value={filter.value}>
+                  {filter.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            aria-label="Refresh customers"
+            className="size-11 shrink-0"
+          >
+            <RefreshCw
+              className={isRefreshing ? "size-4 animate-spin" : "size-4"}
+              aria-hidden="true"
+            />
+          </Button>
+        </div>
       </div>
 
       <p className="text-xs tabular-nums text-muted-foreground">
@@ -313,7 +407,7 @@ export function CustomerList({
         </ul>
       )}
 
-      <CustomerDetailSheet customers={customers} />
+      <CustomerDetailSheet />
     </div>
   );
 }

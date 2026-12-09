@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowRight, Award, RefreshCw, Sparkles } from "lucide-react";
 import { selectPlanAction } from "@/actions/tracker.actions";
@@ -24,12 +23,13 @@ const PLANS = [SHOP_CONFIG.plans.classic, SHOP_CONFIG.plans.bonus] as const;
 
 interface PlanSelectorProps {
   heading?: string;
+  onPlanSelected?: () => Promise<void> | void;
 }
 
 export function PlanSelector({
   heading = "Choose your 10-visit card",
+  onPlanSelected,
 }: PlanSelectorProps) {
-  const router = useRouter();
   const [selectedKey, setSelectedKey] = useState<StreakPlanKey | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -48,7 +48,7 @@ export function PlanSelector({
 
       toast.success("Your streak plan is ready.");
       setSelectedKey(null);
-      router.refresh();
+      await onPlanSelected?.();
     } catch {
       toast.error("Could not save your plan. Please try again.");
     } finally {

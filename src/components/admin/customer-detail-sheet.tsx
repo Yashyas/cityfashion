@@ -5,7 +5,6 @@ import { Eye, EyeOff, KeyRound, MessageCircle, User } from "lucide-react";
 import { toast } from "sonner";
 
 import { adminResetPasswordAction } from "@/actions/admin.actions";
-import type { SerializedCustomer } from "@/components/admin/customer-list";
 import { getPlanConfig } from "@/config/shop";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -20,7 +19,10 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
-import { useAdminStore } from "@/stores/use-admin-store";
+import {
+  useAdminStore,
+  type SerializedCustomer,
+} from "@/stores/use-admin-store";
 
 export function buildWhatsAppUrl(
   phoneNumber: string | null,
@@ -46,18 +48,15 @@ export function buildWhatsAppUrl(
   )}`;
 }
 
-export function CustomerDetailSheet({
-  customers,
-}: {
-  customers: SerializedCustomer[];
-}) {
+export function CustomerDetailSheet() {
+  const customers = useAdminStore((state) => state.customers);
   const selectedCustomerId = useAdminStore((state) => state.selectedCustomerId);
   const closeCustomerSheet = useAdminStore((state) => state.closeCustomerSheet);
   const [newPassword, setNewPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
 
-  const customer =
+  const customer: SerializedCustomer | null =
     customers.find((item) => item.id === selectedCustomerId) ?? null;
 
   async function handleResetPassword(event: FormEvent<HTMLFormElement>) {

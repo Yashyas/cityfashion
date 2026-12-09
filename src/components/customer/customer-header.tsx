@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { SHOP_CONFIG } from "@/config/shop";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import { useTrackerStore } from "@/stores/use-tracker-store";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home" },
@@ -23,6 +24,7 @@ export function CustomerHeader() {
     setIsSigningOut(true);
     try {
       await authClient.signOut();
+      useTrackerStore.getState().reset();
       router.push("/login");
       router.refresh();
     } finally {

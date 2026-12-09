@@ -7,6 +7,10 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { generateCheckInCode } from "@/lib/code-generator";
 import type { StreakPlanKey } from "@/config/shop";
+import type {
+  SerializedActiveCard,
+  SerializedCompletedCard,
+} from "@/stores/use-tracker-store";
 
 type ActionResult<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -140,5 +144,65 @@ export async function generateCheckInCodeAction(): Promise<
     return result;
   } catch {
     return { ok: false, error: "Failed to generate check-in code." };
+  }
+}
+
+
+export async function getCustomerTrackerAction(): Promise<
+  ActionResult<{
+    activeCard: SerializedActiveCard | null;
+    completedCards: SerializedCompletedCard[];
+  }>
+> {
+  const session = await getSession();
+  if (!session || session.user.role !== "user") {
+    return { ok: false, error: "Please sign in as a customer." };
+  }
+
+  try {
+    const [activeCard, completedCards] = await Promise.all([
+      prisma.streakCard.findFirst({
+        where: { userId: session.user.id, status: "ACTIVE" },
+        include: {
+          checkIns: {
+            where: { status: "PENDING" },
+            take: 1,
+            orderBy: { createdAt: "desc" },
+          },
+          _count: { select: { checkIns: { where: { status: "VALIDATED" } } } },
+        },
+      }),
+      prisma.streakCard.findMany({
+        where: { userId: session.user.id, status: "COMPLETED" },
+        orderBy: { completedAt: "desc" },
+        include: {
+          _count: { select: { checkIns: { where: { status: "VALIDATED" } } } },
+        },
+      }),
+    ]);
+
+    return {
+      ok: true,
+      data: {
+        activeCard: activeCard
+          ? {
+              id: activeCard.id,
+              targetCount: activeCard.targetCount,
+              bonusCount: activeCard.bonusCount,
+              validatedCount: activeCard._count.checkIns,
+              pendingCode: activeCard.checkIns[0]?.code ?? null,
+            }
+          : null,
+        completedCards: completedCards.map((card) => ({
+          id: card.id,
+          targetCount: card.targetCount,
+          bonusCount: card.bonusCount,
+          validatedCount: card._count.checkIns,
+          completedAt: card.completedAt ? card.completedAt.toISOString() : null,
+        })),
+      },
+    };
+  } catch {
+    return { ok: false, error: "Could not load your streak tracker." };
   }
 }
