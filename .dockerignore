@@ -1,0 +1,13 @@
+node_modules
+.next
+.env*
+!.env.vps.example
+.git
+.gitignore
+graphify-out
+.vercel
+*.tsbuildinfo
+README.md
+AGENTS.md
+.neon
+neon.ts
