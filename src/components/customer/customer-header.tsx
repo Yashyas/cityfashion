@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { SHOP_CONFIG } from "@/config/shop";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
@@ -13,6 +14,7 @@ import { useTrackerStore } from "@/stores/use-tracker-store";
 const NAV_ITEMS = [
   { href: "/", label: "Home" },
   { href: "/tracker", label: "Tracker" },
+  { href: "/profile", label: "Profile" },
 ] as const;
 
 export function CustomerHeader() {
@@ -34,21 +36,25 @@ export function CustomerHeader() {
 
   return (
     <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
-      <div className="flex h-14 items-center justify-between gap-2 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 sm:h-14 sm:flex-nowrap sm:gap-2 sm:px-6 sm:py-0 lg:px-8">
         <Link
           href="/"
-          className="flex h-11 min-w-0 shrink items-center font-serif text-xl leading-none text-foreground"
+          className="flex h-11 min-w-0 basis-full items-center font-serif text-xl leading-none text-foreground sm:basis-auto"
         >
           <span className="block truncate">{SHOP_CONFIG.name}</span>
         </Link>
 
-        <nav aria-label="Main" className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <nav
+          aria-label="Main"
+          className="flex shrink-0 items-center gap-1 sm:ml-auto sm:gap-2"
+        >
           {NAV_ITEMS.map((item) => {
             const isActive = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={true}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "flex h-11 items-center rounded-md px-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:px-3 sm:text-sm",
@@ -61,7 +67,10 @@ export function CustomerHeader() {
               </Link>
             );
           })}
+        </nav>
 
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:ml-0 sm:gap-2">
+          <ThemeToggle />
           <Button
             type="button"
             variant="ghost"
@@ -73,7 +82,7 @@ export function CustomerHeader() {
             <LogOut className="size-4" aria-hidden="true" />
             <span className="hidden min-[360px]:inline">Sign out</span>
           </Button>
-        </nav>
+        </div>
       </div>
     </header>
   );

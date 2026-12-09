@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { SHOP_CONFIG } from "@/config/shop";
 import { authClient } from "@/lib/auth-client";
 import { useTrackerStore } from "@/stores/use-tracker-store";
@@ -60,7 +61,8 @@ export function PublicHeader({ userRole, userName }: PublicHeaderProps) {
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <ThemeToggle />
           {userRole === "admin" && (
             <Link
               href="/admin/validate"

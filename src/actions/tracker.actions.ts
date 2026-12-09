@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { generateCheckInCode } from "@/lib/code-generator";
@@ -10,6 +12,7 @@ import type { StreakPlanKey } from "@/config/shop";
 import type {
   SerializedActiveCard,
   SerializedCompletedCard,
+  SerializedCustomerProfile,
 } from "@/stores/use-tracker-store";
 
 type ActionResult<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -204,5 +207,88 @@ export async function getCustomerTrackerAction(): Promise<
     };
   } catch {
     return { ok: false, error: "Could not load your streak tracker." };
+  }
+}
+
+
+export async function getCustomerProfileAction(): Promise<
+  ActionResult<SerializedCustomerProfile>
+> {
+  const session = await getSession();
+  if (!session || session.user.role !== "user") {
+    return { ok: false, error: "Please sign in as a customer." };
+  }
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phoneNumber: true,
+        createdAt: true,
+      },
+    });
+
+    if (!user) {
+      return { ok: false, error: "Customer profile not found." };
+    }
+
+    return {
+      ok: true,
+      data: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phoneNumber: user.phoneNumber,
+        createdAt: user.createdAt.toISOString(),
+      },
+    };
+  } catch {
+    return { ok: false, error: "Could not load your profile." };
+  }
+}
+
+const changeCustomerPasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Current password is required."),
+  newPassword: z
+    .string()
+    .min(6, "New password must be at least 6 characters long."),
+});
+
+export async function changeCustomerPasswordAction(input: {
+  currentPassword: string;
+  newPassword: string;
+}): Promise<ActionResult<{ changed: boolean }>> {
+  const session = await getSession();
+  if (!session || session.user.role !== "user") {
+    return { ok: false, error: "Please sign in as a customer." };
+  }
+
+  const parsed = changeCustomerPasswordSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Invalid password input.",
+    };
+  }
+
+  try {
+    await auth.api.changePassword({
+      body: {
+        currentPassword: parsed.data.currentPassword,
+        newPassword: parsed.data.newPassword,
+        revokeOtherSessions: false,
+      },
+      headers: await headers(),
+    });
+    return { ok: true, data: { changed: true } };
+  } catch (err) {
+    const message =
+      err instanceof Error && err.message
+        ? err.message
+        : "Current password is incorrect or could not update password.";
+    return { ok: false, error: message };
   }
 }

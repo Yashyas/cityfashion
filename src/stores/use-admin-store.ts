@@ -8,6 +8,8 @@ export type PlanFilter =
   | "COMPLETED"
   | "NO_PLAN";
 
+export type HistoryDateFilter = "ALL" | "TODAY" | "LAST_7_DAYS";
+
 export interface SerializedCustomer {
   id: string;
   name: string;
@@ -34,6 +36,17 @@ export interface CustomerStats {
   pendingCodes: number;
 }
 
+export interface SerializedValidationHistoryItem {
+  code: string;
+  validatedAt: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string | null;
+  bonusCount: number;
+  targetCount: number;
+  cardStatus: "ACTIVE" | "COMPLETED";
+}
+
 export interface ValidationLogEntry {
   code: string;
   customerName: string;
@@ -53,6 +66,13 @@ interface AdminState {
   planFilter: PlanFilter;
   selectedCustomerId: string | null;
   recentValidations: ValidationLogEntry[];
+  hasLoadedHistory: boolean;
+  isHistoryStale: boolean;
+  historyItems: SerializedValidationHistoryItem[];
+  historyHasMore: boolean;
+  historyNextCursor: string | null;
+  historySearch: string;
+  historyDateFilter: HistoryDateFilter;
   setCustomersData: (
     customers: SerializedCustomer[],
     stats: CustomerStats
@@ -63,6 +83,18 @@ interface AdminState {
   openCustomerSheet: (customerId: string) => void;
   closeCustomerSheet: () => void;
   addValidation: (entry: ValidationLogEntry) => void;
+  setHistoryData: (data: {
+    items: SerializedValidationHistoryItem[];
+    hasMore: boolean;
+    nextCursor: string | null;
+  }) => void;
+  appendHistoryData: (data: {
+    items: SerializedValidationHistoryItem[];
+    hasMore: boolean;
+    nextCursor: string | null;
+  }) => void;
+  setHistorySearch: (historySearch: string) => void;
+  setHistoryDateFilter: (historyDateFilter: HistoryDateFilter) => void;
 }
 
 export const useAdminStore = create<AdminState>((set) => ({
@@ -74,6 +106,13 @@ export const useAdminStore = create<AdminState>((set) => ({
   planFilter: "ALL",
   selectedCustomerId: null,
   recentValidations: [],
+  hasLoadedHistory: false,
+  isHistoryStale: false,
+  historyItems: [],
+  historyHasMore: false,
+  historyNextCursor: null,
+  historySearch: "",
+  historyDateFilter: "ALL",
   setCustomersData: (customers, stats) =>
     set({
       hasLoadedCustomers: true,
@@ -89,6 +128,27 @@ export const useAdminStore = create<AdminState>((set) => ({
   addValidation: (entry) =>
     set((state) => ({
       isCustomersStale: true,
+      isHistoryStale: true,
       recentValidations: [entry, ...state.recentValidations].slice(0, 10),
     })),
+  setHistoryData: ({ items, hasMore, nextCursor }) =>
+    set({
+      hasLoadedHistory: true,
+      isHistoryStale: false,
+      historyItems: items,
+      historyHasMore: hasMore,
+      historyNextCursor: nextCursor,
+    }),
+  appendHistoryData: ({ items, hasMore, nextCursor }) =>
+    set((state) => {
+      const existingCodes = new Set(state.historyItems.map((item) => item.code));
+      const newItems = items.filter((item) => !existingCodes.has(item.code));
+      return {
+        historyItems: [...state.historyItems, ...newItems],
+        historyHasMore: hasMore,
+        historyNextCursor: nextCursor,
+      };
+    }),
+  setHistorySearch: (historySearch) => set({ historySearch }),
+  setHistoryDateFilter: (historyDateFilter) => set({ historyDateFilter }),
 }));

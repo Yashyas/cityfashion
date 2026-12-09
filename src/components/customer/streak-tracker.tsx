@@ -115,7 +115,7 @@ export function StreakTracker({
               />
             </div>
           </CardHeader>
-          <CardContent className="flex flex-col gap-3">
+          <CardContent className="mt-4 flex flex-col gap-3 pt-2">
             <div className="grid grid-cols-5 gap-2.5">
               {slots.map((slot) => {
                 const isBonus = slot <= bonusCount;

@@ -56,6 +56,27 @@
   --radius: 0.625rem;
 }
 
+.dark {
+  --background: oklch(0.165 0.01 55);
+  --foreground: oklch(0.955 0.008 80);
+  --card: oklch(0.21 0.012 55);
+  --card-foreground: oklch(0.955 0.008 80);
+  --popover: oklch(0.21 0.012 55);
+  --popover-foreground: oklch(0.955 0.008 80);
+  --primary: oklch(0.68 0.145 55);
+  --primary-foreground: oklch(0.16 0.01 55);
+  --secondary: oklch(0.265 0.012 55);
+  --secondary-foreground: oklch(0.94 0.008 80);
+  --muted: oklch(0.255 0.01 55);
+  --muted-foreground: oklch(0.71 0.014 70);
+  --accent: oklch(0.275 0.015 55);
+  --accent-foreground: oklch(0.955 0.008 80);
+  --destructive: oklch(0.66 0.2 25);
+  --border: oklch(0.31 0.012 55);
+  --input: oklch(0.31 0.012 55);
+  --ring: oklch(0.68 0.145 55);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

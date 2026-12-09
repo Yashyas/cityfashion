@@ -10,7 +10,9 @@ import { getSession } from "@/lib/session";
 import { CHECKIN_CODE_REGEX, normalizeCode } from "@/lib/code-generator";
 import type {
   CustomerStats,
+  HistoryDateFilter,
   SerializedCustomer,
+  SerializedValidationHistoryItem,
 } from "@/stores/use-admin-store";
 
 type ActionResult<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -322,5 +324,117 @@ export async function getAdminCustomersAction(): Promise<
     return { ok: true, data: { customers, stats } };
   } catch {
     return { ok: false, error: "Could not load customers." };
+  }
+}
+
+
+const historyInputSchema = z.object({
+  cursor: z.string().nullish(),
+  search: z.string().optional(),
+  dateFilter: z.enum(["ALL", "TODAY", "LAST_7_DAYS"]).optional(),
+  limit: z.number().int().min(1).max(50).optional(),
+});
+
+export async function getValidationHistoryAction(input?: {
+  cursor?: string | null;
+  search?: string;
+  dateFilter?: HistoryDateFilter;
+  limit?: number;
+}): Promise<
+  ActionResult<{
+    items: SerializedValidationHistoryItem[];
+    hasMore: boolean;
+    nextCursor: string | null;
+  }>
+> {
+  const session = await getSession();
+  if (!session || session.user.role !== "admin") {
+    return { ok: false, error: "Unauthorized. Admin access required." };
+  }
+
+  const parsed = historyInputSchema.safeParse(input ?? {});
+  if (!parsed.success) {
+    return { ok: false, error: "Invalid history query." };
+  }
+
+  const limit = parsed.data.limit ?? 20;
+  const search = parsed.data.search?.trim() ?? "";
+  const dateFilter = parsed.data.dateFilter ?? "ALL";
+
+  let validatedAfter: Date | undefined;
+  if (dateFilter === "TODAY") {
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    validatedAfter = startOfToday;
+  } else if (dateFilter === "LAST_7_DAYS") {
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    sevenDaysAgo.setHours(0, 0, 0, 0);
+    validatedAfter = sevenDaysAgo;
+  }
+
+  try {
+    const rows = await prisma.checkIn.findMany({
+      where: {
+        status: "VALIDATED",
+        validatedAt: validatedAfter ? { gte: validatedAfter } : { not: null },
+        ...(search
+          ? {
+              OR: [
+                { code: { contains: search.toUpperCase(), mode: "insensitive" } },
+                { user: { name: { contains: search, mode: "insensitive" } } },
+                { user: { email: { contains: search, mode: "insensitive" } } },
+                {
+                  user: {
+                    phoneNumber: { contains: search, mode: "insensitive" },
+                  },
+                },
+              ],
+            }
+          : {}),
+      },
+      orderBy: [{ validatedAt: "desc" }, { code: "desc" }],
+      take: limit + 1,
+      ...(parsed.data.cursor
+        ? { cursor: { code: parsed.data.cursor }, skip: 1 }
+        : {}),
+      select: {
+        code: true,
+        validatedAt: true,
+        user: {
+          select: {
+            name: true,
+            email: true,
+            phoneNumber: true,
+          },
+        },
+        card: {
+          select: {
+            bonusCount: true,
+            targetCount: true,
+            status: true,
+          },
+        },
+      },
+    });
+
+    const hasMore = rows.length > limit;
+    const pageRows = hasMore ? rows.slice(0, limit) : rows;
+    const nextCursor = hasMore ? pageRows[pageRows.length - 1]?.code ?? null : null;
+
+    const items: SerializedValidationHistoryItem[] = pageRows.map((row) => ({
+      code: row.code,
+      validatedAt: (row.validatedAt ?? new Date()).toISOString(),
+      customerName: row.user.name,
+      customerEmail: row.user.email,
+      customerPhone: row.user.phoneNumber,
+      bonusCount: row.card.bonusCount,
+      targetCount: row.card.targetCount,
+      cardStatus: row.card.status,
+    }));
+
+    return { ok: true, data: { items, hasMore, nextCursor } };
+  } catch {
+    return { ok: false, error: "Could not load validation history." };
   }
 }

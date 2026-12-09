@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import {
   Eye,
   EyeOff,
+  History,
   KeyRound,
   LogOut,
   QrCode,
@@ -17,6 +18,7 @@ import { toast } from "sonner";
 import { changeAdminOwnPasswordAction } from "@/actions/admin.actions";
 import { SHOP_CONFIG } from "@/config/shop";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import {
   Dialog,
   DialogClose,
@@ -34,6 +36,7 @@ import { cn } from "@/lib/utils";
 const tabs = [
   { href: "/admin/validate", label: "Validate Code", icon: QrCode },
   { href: "/admin/customers", label: "Customers", icon: Users },
+  { href: "/admin/history", label: "History", icon: History },
 ] as const;
 
 export function AdminNav() {
@@ -107,7 +110,7 @@ export function AdminNav() {
 
         <nav
           aria-label="Admin sections"
-          className="order-3 grid w-full grid-cols-2 gap-1.5 border-t border-border/60 pt-2 md:order-2 md:ml-auto md:flex md:w-auto md:items-center md:gap-1 md:border-t-0 md:pt-0"
+          className="order-3 grid w-full grid-cols-3 gap-1.5 border-t border-border/60 pt-2 md:order-2 md:ml-auto md:flex md:w-auto md:items-center md:gap-1 md:border-t-0 md:pt-0"
         >
           {tabs.map((tab) => {
             const isActive = pathname === tab.href;
@@ -119,7 +122,7 @@ export function AdminNav() {
                 href={tab.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex h-11 min-w-0 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex h-11 min-w-0 items-center justify-center gap-2 rounded-lg px-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3 sm:text-sm",
                   isActive
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -133,6 +136,7 @@ export function AdminNav() {
         </nav>
 
         <div className="order-2 flex shrink-0 items-center gap-1 md:order-3">
+          <ThemeToggle />
           <Button
             type="button"
             variant="ghost"

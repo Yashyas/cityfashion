@@ -11,7 +11,9 @@ function hasSessionCookie(request: NextRequest): boolean {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isProtected =
-    pathname.startsWith("/tracker") || pathname.startsWith("/admin");
+    pathname.startsWith("/tracker") ||
+    pathname.startsWith("/profile") ||
+    pathname.startsWith("/admin");
 
   if (isProtected && !hasSessionCookie(request)) {
     const loginUrl = new URL("/login", request.url);
@@ -22,6 +24,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/tracker/:path*", "/admin/:path*"],
+  matcher: ["/tracker/:path*", "/profile/:path*", "/admin/:path*"],
 };
 
