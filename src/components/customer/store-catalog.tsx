@@ -31,7 +31,7 @@ export function StoreCatalog() {
           In-Store Categories
         </h2>
         <p className="text-base leading-relaxed text-muted-foreground">
-          Every rack is stocked for daily wear, office tailoring, and weekend
+          Every rack is stocked for daily wear, office formals, and weekend
           layering. Tap any category below to view the fabrics, fits, and
           styles currently available on the floor.
         </p>
@@ -52,7 +52,7 @@ export function StoreCatalog() {
               key={category.id}
               type="button"
               onClick={() => setActiveCategory(category)}
-              className="flex min-h-28 flex-col items-start justify-between gap-2 rounded-xl border border-border/80 bg-card p-4 text-left transition-colors hover:border-primary/40 hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="flex min-h-28 flex-col items-start justify-between gap-2 rounded-xl border border-border/80 bg-card p-4 text-left touch-manipulation transition-all duration-150 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-secondary/60 active:translate-y-0 active:scale-[0.99] active:bg-secondary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <div className="flex flex-col gap-1">
                 <span className="font-serif text-lg leading-snug text-foreground">

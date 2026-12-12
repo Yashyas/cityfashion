@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { NavLink } from "@/components/ui/nav-link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
@@ -32,6 +32,14 @@ export function StreakShowcase({
 }: StreakShowcaseProps) {
   const router = useRouter();
   const [isSignInOpen, setIsSignInOpen] = useState(false);
+  const [isNavigating, startTransition] = useTransition();
+  const targetRoute = userRole === "admin" ? "/admin/validate" : "/tracker";
+
+  useEffect(() => {
+    if (isLoggedIn) {
+      router.prefetch(targetRoute);
+    }
+  }, [isLoggedIn, router, targetRoute]);
 
   const plans = [SHOP_CONFIG.plans.classic, SHOP_CONFIG.plans.bonus] as const;
   const actionLabel =
@@ -47,7 +55,9 @@ export function StreakShowcase({
       return;
     }
 
-    router.push(userRole === "admin" ? "/admin/validate" : "/tracker");
+    startTransition(() => {
+      router.push(targetRoute);
+    });
   }
 
   return (
@@ -90,6 +100,7 @@ export function StreakShowcase({
                 type="button"
                 className="mt-auto h-11 w-full"
                 onClick={handleStart}
+                disabled={isNavigating}
               >
                 {actionLabel}
                 <ArrowRight className="size-4" aria-hidden="true" />
@@ -112,7 +123,7 @@ export function StreakShowcase({
             </DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <Link
+            <NavLink
               href="/login"
               className={buttonVariants({
                 variant: "outline",
@@ -120,13 +131,13 @@ export function StreakShowcase({
               })}
             >
               Sign In
-            </Link>
-            <Link
+            </NavLink>
+            <NavLink
               href="/signup"
               className={buttonVariants({ className: "h-11 w-full" })}
             >
               Create Account
-            </Link>
+            </NavLink>
           </div>
         </DialogContent>
       </Dialog>

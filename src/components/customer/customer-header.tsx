@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { LogoutConfirmDialog } from "@/components/logout-confirm-dialog";
 import { Button } from "@/components/ui/button";
+import { NavLink } from "@/components/ui/nav-link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SHOP_CONFIG } from "@/config/shop";
 import { authClient } from "@/lib/auth-client";
@@ -40,12 +40,12 @@ export function CustomerHeader() {
   return (
     <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-1.5 px-3 sm:gap-2 sm:px-6 lg:px-8">
-        <Link
+        <NavLink
           href="/"
           className="flex h-11 min-w-0 shrink items-center font-serif text-base leading-none text-foreground sm:text-xl"
         >
           <span className="block truncate">{SHOP_CONFIG.name}</span>
-        </Link>
+        </NavLink>
 
         <nav
           aria-label="Main"
@@ -54,7 +54,7 @@ export function CustomerHeader() {
           {NAV_ITEMS.map((item) => {
             const isActive = pathname === item.href;
             return (
-              <Link
+              <NavLink
                 key={item.href}
                 href={item.href}
                 prefetch={true}
@@ -67,7 +67,7 @@ export function CustomerHeader() {
                 )}
               >
                 {item.label}
-              </Link>
+              </NavLink>
             );
           })}
         </nav>

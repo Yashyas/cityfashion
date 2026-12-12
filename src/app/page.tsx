@@ -6,6 +6,7 @@ import { PublicHeader } from "@/components/customer/public-header";
 import { StoreCatalog } from "@/components/customer/store-catalog";
 import { StreakShowcase } from "@/components/customer/streak-showcase";
 import { buttonVariants } from "@/components/ui/button";
+import { NavLink } from "@/components/ui/nav-link";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { SHOP_CONFIG } from "@/config/shop";
 import { prisma } from "@/lib/prisma";
@@ -67,7 +68,7 @@ export default async function HomePage() {
                 <span>{SHOP_CONFIG.hours}</span>
               </p>
               <div className="flex flex-col gap-3 sm:flex-row">
-                <Link
+                <NavLink
                   href={userRole === "user" ? "/tracker" : "#streaks"}
                   className={buttonVariants({
                     className: "h-11 w-full sm:w-auto",
@@ -75,7 +76,7 @@ export default async function HomePage() {
                 >
                   Start Your Streak
                   <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
+                </NavLink>
                 <Link
                   href="#collections"
                   className={buttonVariants({
@@ -171,7 +172,7 @@ export default async function HomePage() {
                 Visit Us
               </h2>
               <p className="text-base leading-relaxed text-muted-foreground">
-                Drop by our MG Road store for fittings, alterations, and new
+                Drop by our Charkhi Dadri store to browse ready-to-wear styles and new
                 seasonal arrivals, or reach the counter team directly by phone
                 or WhatsApp before you visit.
               </p>
@@ -188,7 +189,7 @@ export default async function HomePage() {
                   {SHOP_CONFIG.hours}
                 </p>
                 <p className="pt-1 text-xs leading-relaxed text-muted-foreground">
-                  Walk-in alterations and trouser hemming available during all
+                  Try on sizes in store and walk out ready to wear during all
                   store hours.
                 </p>
               </div>
@@ -269,13 +270,13 @@ export default async function HomePage() {
                 { href: "/login", label: "Sign In" },
                 { href: "/tracker", label: "My Tracker" },
               ].map((item) => (
-                <Link
+                <NavLink
                   key={item.label}
                   href={item.href}
                   className="inline-flex min-h-11 items-center transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
                   {item.label}
-                </Link>
+                </NavLink>
               ))}
             </nav>
           </div>

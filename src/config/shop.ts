@@ -13,24 +13,24 @@ export interface StreakPlanConfig {
 
 export const SHOP_CONFIG = {
   name: "City Fashion",
-  tagline: "Everyday Menswear, Tailoring & In-Store Rewards",
+  tagline: "Everyday Readymade Menswear & In-Store Rewards",
   description:
-    "Curated shirts, denim, knitwear, and tailored trousers on MG Road. Visit the store, collect a counter stamp on every purchase, and unlock instant in-store discounts.",
+    "Curated readymade shirts, denim, knitwear, and trousers in Charkhi Dadri. Visit the store, collect a counter stamp on every purchase, and unlock instant in-store discounts.",
   about: {
-    headline: "Built for everyday fit, tailored at the counter.",
-    body: "City Fashion has served MG Road shoppers with breathable cottons, durable denim, and sharp seasonal tailoring. Every piece is stocked for real-world comfort, with in-store alterations available so you leave with the right fit.",
+    headline: "Built for everyday fit, ready to wear off the rack.",
+    body: "City Fashion has served Charkhi Dadri shoppers with breathable cottons, durable denim, and sharp seasonal readymade styles. Every piece is stocked for real-world comfort across a full range of sizes so you leave with the right fit.",
     highlights: [
-      "In-house alteration & tailoring support on trousers, shirts, and blazers",
+      "Full size range across readymade trousers, shirts, denim, and blazers",
       "Fresh seasonal drops across casual linen, workwear formals, and knitwear",
       "Counter-validated digital streak card with instant bill discounts",
     ],
   },
-  address: "Shop 14, MG Road, Commercial District",
-  city: "Bengaluru",
+  address: "Near Lavish Library, Bhagat Singh Market, Opp Bus Stand",
+  city: "Charkhi Dadri",
   hours: "Open daily, 10:30 AM – 9:00 PM",
-  phone: "+91 98765 43210",
-  phoneHref: "tel:+919876543210",
-  whatsappDigits: "919876543210",
+  phone: "+91 83960 04077",
+  phoneHref: "tel:+918396004077",
+  whatsappDigits: "918396004077",
   email: "hello@cityfashion.store",
   counterNote:
     "Show your 6-character code at the billing counter after your purchase to stamp your card.",

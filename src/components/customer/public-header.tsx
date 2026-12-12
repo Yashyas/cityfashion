@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogoutConfirmDialog } from "@/components/logout-confirm-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { NavLink } from "@/components/ui/nav-link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SHOP_CONFIG } from "@/config/shop";
 import { authClient } from "@/lib/auth-client";
@@ -42,12 +43,12 @@ export function PublicHeader({ userRole, userName }: PublicHeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
       <div className="flex h-16 items-center justify-between gap-4 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Link
+        <NavLink
           href="/"
           className="flex h-11 items-center font-serif text-xl sm:text-2xl leading-none text-foreground"
         >
           {SHOP_CONFIG.name}
-        </Link>
+        </NavLink>
 
         <nav
           aria-label="Main"
@@ -67,7 +68,7 @@ export function PublicHeader({ userRole, userName }: PublicHeaderProps) {
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <ThemeToggle />
           {userRole === "admin" && (
-            <Link
+            <NavLink
               href="/admin/validate"
               className={buttonVariants({
                 variant: "outline",
@@ -75,18 +76,18 @@ export function PublicHeader({ userRole, userName }: PublicHeaderProps) {
               })}
             >
               Counter Admin
-            </Link>
+            </NavLink>
           )}
 
           {userRole === "user" && (
             <>
-              <Link
+              <NavLink
                 href="/tracker"
                 title={userName ? `Signed in as ${userName}` : undefined}
                 className={buttonVariants({ className: "h-11 px-3 sm:px-4" })}
               >
                 My Tracker
-              </Link>
+              </NavLink>
               <Button
                 type="button"
                 variant="ghost"
@@ -101,7 +102,7 @@ export function PublicHeader({ userRole, userName }: PublicHeaderProps) {
 
           {userRole === null && (
             <>
-              <Link
+              <NavLink
                 href="/login"
                 className={buttonVariants({
                   variant: "ghost",
@@ -110,13 +111,13 @@ export function PublicHeader({ userRole, userName }: PublicHeaderProps) {
                 })}
               >
                 Sign In
-              </Link>
-              <Link
+              </NavLink>
+              <NavLink
                 href="/signup"
                 className={buttonVariants({ className: "h-11 px-3 sm:px-4" })}
               >
                 Sign Up
-              </Link>
+              </NavLink>
             </>
           )}
         </div>

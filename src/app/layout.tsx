@@ -21,9 +21,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "City Fashion — Menswear, Tailoring & In-Store Streak Card",
+  title: "City Fashion — Readymade Menswear & In-Store Streak Card",
   description:
-    "Browse City Fashion collections, track your in-store visits, and unlock instant counter rewards on MG Road.",
+    "Browse City Fashion collections, track your in-store visits, and unlock instant counter rewards in Charkhi Dadri.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

@@ -11,10 +11,12 @@ interface BeforeInstallPromptEvent extends Event {
 
 const DISMISS_KEY = "cf_pwa_prompt_dismissed";
 
+type IosInstallMode = "safari" | "open-in-safari" | null;
+
 export function PwaRegister() {
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
-  const [showIosHint, setShowIosHint] = useState(false);
+  const [iosMode, setIosMode] = useState<IosInstallMode>(null);
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
@@ -47,10 +49,24 @@ export function PwaRegister() {
     window.addEventListener("appinstalled", handleAppInstalled);
 
     const ua = window.navigator.userAgent;
-    const isIos = /iPad|iPhone|iPod/.test(ua);
-    const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+    const isIos =
+      /iPad|iPhone|iPod/.test(ua) ||
+      (window.navigator.platform === "MacIntel" &&
+        window.navigator.maxTouchPoints > 1);
+    const isNonSafariIosBrowser =
+      /CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(
+        ua
+      );
+    const isSafari = /Safari/.test(ua) && !isNonSafariIosBrowser;
+    const nextIosMode: IosInstallMode = isIos
+      ? isSafari
+        ? "safari"
+        : "open-in-safari"
+      : null;
     const timer =
-      isIos && isSafari ? window.setTimeout(() => setShowIosHint(true), 0) : null;
+      nextIosMode !== null
+        ? window.setTimeout(() => setIosMode(nextIosMode), 0)
+        : null;
 
     return () => {
       if (timer !== null) {
@@ -77,10 +93,10 @@ export function PwaRegister() {
     sessionStorage.setItem(DISMISS_KEY, "1");
     setDismissed(true);
     setDeferredPrompt(null);
-    setShowIosHint(false);
+    setIosMode(null);
   };
 
-  if (dismissed || (!deferredPrompt && !showIosHint)) {
+  if (dismissed || (!deferredPrompt && !iosMode)) {
     return null;
   }
 
@@ -99,9 +115,19 @@ export function PwaRegister() {
             <p className="text-xs leading-relaxed text-muted-foreground">
               Add the app to your home screen for quick counter check-ins.
             </p>
-          ) : (
+          ) : iosMode === "safari" ? (
             <p className="text-xs leading-relaxed text-muted-foreground">
               Tap the Share icon in Safari and select{" "}
+              <span className="font-medium text-foreground">
+                Add to Home Screen
+              </span>
+              .
+            </p>
+          ) : (
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Open this page in{" "}
+              <span className="font-medium text-foreground">Safari</span>, then
+              tap Share and select{" "}
               <span className="font-medium text-foreground">
                 Add to Home Screen
               </span>
