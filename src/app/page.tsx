@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { io } from "next/cache";
 import { ArrowRight, Check } from "lucide-react";
 import { PublicHeader } from "@/components/customer/public-header";
@@ -90,10 +91,13 @@ export default async function HomePage() {
             </div>
 
             <div className="lg:col-span-6">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src="/images/boutique-hero.png"
                 alt="City Fashion boutique interior"
+                width={1376}
+                height={768}
+                preload
+                sizes="(min-width: 1024px) 50vw, 100vw"
                 className="w-full h-72 sm:h-96 object-cover rounded-2xl border border-border/80"
               />
             </div>

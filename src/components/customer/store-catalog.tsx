@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { ArrowUpRight, Check } from "lucide-react";
 import {
   Dialog,
@@ -39,9 +40,12 @@ export function StoreCatalog() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-5">
-          <img
+          <Image
             src="/images/boutique-collection.png"
             alt="City Fashion shirts, denim and knitwear in store"
+            width={1200}
+            height={896}
+            sizes="(min-width: 1024px) 42vw, 100vw"
             className="w-full h-64 sm:h-80 object-cover rounded-xl border border-border/80"
           />
         </div>

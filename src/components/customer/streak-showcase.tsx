@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { NavLink } from "@/components/ui/nav-link";
@@ -32,6 +32,7 @@ export function StreakShowcase({
 }: StreakShowcaseProps) {
   const router = useRouter();
   const [isSignInOpen, setIsSignInOpen] = useState(false);
+  const [loadingPlanKey, setLoadingPlanKey] = useState<string | null>(null);
   const [isNavigating, startTransition] = useTransition();
   const targetRoute = userRole === "admin" ? "/admin/validate" : "/tracker";
 
@@ -49,12 +50,13 @@ export function StreakShowcase({
       ? null
       : activeProgress.bonusCount + activeProgress.validatedCount;
 
-  function handleStart() {
+  function handleStart(planKey: string) {
     if (!isLoggedIn) {
       setIsSignInOpen(true);
       return;
     }
 
+    setLoadingPlanKey(planKey);
     startTransition(() => {
       router.push(targetRoute);
     });
@@ -99,11 +101,15 @@ export function StreakShowcase({
               <Button
                 type="button"
                 className="mt-auto h-11 w-full"
-                onClick={handleStart}
+                onClick={() => handleStart(plan.key)}
                 disabled={isNavigating}
               >
                 {actionLabel}
-                <ArrowRight className="size-4" aria-hidden="true" />
+                {isNavigating && loadingPlanKey === plan.key ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                )}
               </Button>
             </CardContent>
           </Card>
