@@ -48,9 +48,14 @@ export function AdminNav() {
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
+
+  const passwordsMismatch =
+    confirmNewPassword.length > 0 && newPassword !== confirmNewPassword;
 
   async function handleSignOut() {
     setIsSigningOut(true);
@@ -67,13 +72,20 @@ export function AdminNav() {
   function resetPasswordForm() {
     setCurrentPassword("");
     setNewPassword("");
+    setConfirmNewPassword("");
     setShowCurrentPassword(false);
     setShowNewPassword(false);
+    setShowConfirmNewPassword(false);
   }
 
   async function handleChangePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isChangingPassword || !currentPassword || newPassword.length < 6) {
+    if (
+      isChangingPassword ||
+      !currentPassword ||
+      newPassword.length < 6 ||
+      newPassword !== confirmNewPassword
+    ) {
       return;
     }
 
@@ -255,6 +267,58 @@ export function AdminNav() {
               </div>
             </div>
 
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="confirm-new-admin-password">
+                Confirm new password
+              </Label>
+              <div className="relative">
+                <Input
+                  id="confirm-new-admin-password"
+                  type={showConfirmNewPassword ? "text" : "password"}
+                  value={confirmNewPassword}
+                  onChange={(event) =>
+                    setConfirmNewPassword(event.target.value)
+                  }
+                  minLength={6}
+                  required
+                  autoComplete="new-password"
+                  placeholder="Re-enter your new password"
+                  aria-invalid={passwordsMismatch ? true : undefined}
+                  aria-describedby={
+                    passwordsMismatch ? "confirm-password-error" : undefined
+                  }
+                  className="h-12 pr-12"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() =>
+                    setShowConfirmNewPassword((visible) => !visible)
+                  }
+                  aria-label={
+                    showConfirmNewPassword ? "Hide password" : "Show password"
+                  }
+                  className="absolute right-0.5 top-1/2 size-11 -translate-y-1/2"
+                >
+                  {showConfirmNewPassword ? (
+                    <EyeOff aria-hidden="true" />
+                  ) : (
+                    <Eye aria-hidden="true" />
+                  )}
+                </Button>
+              </div>
+              {passwordsMismatch && (
+                <p
+                  id="confirm-password-error"
+                  role="alert"
+                  className="text-sm text-destructive"
+                >
+                  New passwords do not match.
+                </p>
+              )}
+            </div>
+
             <DialogFooter>
               <DialogClose
                 render={
@@ -274,7 +338,8 @@ export function AdminNav() {
                 disabled={
                   isChangingPassword ||
                   !currentPassword ||
-                  newPassword.length < 6
+                  newPassword.length < 6 ||
+                  newPassword !== confirmNewPassword
                 }
               >
                 <KeyRound aria-hidden="true" />
