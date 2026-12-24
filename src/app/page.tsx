@@ -228,14 +228,8 @@ export default async function HomePage() {
 
               <div className="flex flex-col gap-2 rounded-xl border border-border/80 bg-card p-6">
                 <h3 className="font-serif text-xl text-foreground">
-                  Email &amp; Counter Help
+                  Counter Help
                 </h3>
-                <a
-                  href={`mailto:${SHOP_CONFIG.email}`}
-                  className="inline-flex min-h-11 items-center break-all text-sm text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                >
-                  {SHOP_CONFIG.email}
-                </a>
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   {SHOP_CONFIG.counterNote}
                 </p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { LogoutConfirmDialog } from "@/components/logout-confirm-dialog";
@@ -42,8 +43,15 @@ export function CustomerHeader() {
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-1.5 px-3 sm:gap-2 sm:px-6 lg:px-8">
         <NavLink
           href="/"
-          className="flex h-11 min-w-0 shrink items-center font-serif text-base leading-none text-foreground sm:text-xl"
+          className="flex h-11 min-w-0 shrink items-center gap-2 font-serif text-base leading-none text-foreground sm:text-xl"
         >
+          <Image
+            src="/icons/icon-192x192.png"
+            alt=""
+            width={26}
+            height={26}
+            className="size-6 shrink-0 rounded-[5px] sm:size-7 sm:rounded-[6px]"
+          />
           <span className="block truncate">{SHOP_CONFIG.name}</span>
         </NavLink>
 

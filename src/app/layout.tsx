@@ -20,18 +20,57 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_APP_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "http://localhost:3000");
+
 export const metadata: Metadata = {
-  title: "City Fashion — Readymade Menswear & In-Store Streak Card",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "City Fashion — Readymade Menswear & In-Store Streak Card",
+    template: "%s · City Fashion",
+  },
   description:
     "Browse City Fashion collections, track your in-store visits, and unlock instant counter rewards in Charkhi Dadri.",
   manifest: "/manifest.webmanifest",
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    siteName: "City Fashion",
+    title: "City Fashion — Readymade Menswear & In-Store Streak Card",
+    description:
+      "Curated readymade shirts, denim, knitwear, and trousers in Charkhi Dadri. Collect a counter stamp on every purchase and unlock instant discounts.",
+    images: [
+      {
+        url: "/images/boutique-hero.png",
+        width: 1376,
+        height: 768,
+        alt: "City Fashion boutique interior in Charkhi Dadri",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "City Fashion — Readymade Menswear & In-Store Streak Card",
+    description:
+      "Browse City Fashion collections, track your in-store visits, and unlock instant counter rewards in Charkhi Dadri.",
+    images: ["/images/boutique-hero.png"],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
     title: "City Fashion",
   },
   icons: {
-    icon: "/icons/icon-192x192.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
+    ],
     apple: "/icons/apple-touch-icon.png",
   },
 };

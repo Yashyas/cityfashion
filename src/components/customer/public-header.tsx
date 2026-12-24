@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogoutConfirmDialog } from "@/components/logout-confirm-dialog";
@@ -45,9 +46,16 @@ export function PublicHeader({ userRole, userName }: PublicHeaderProps) {
       <div className="flex h-16 items-center justify-between gap-4 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <NavLink
           href="/"
-          className="flex h-11 items-center font-serif text-xl sm:text-2xl leading-none text-foreground"
+          className="flex h-11 items-center gap-2.5 font-serif text-xl sm:text-2xl leading-none text-foreground"
         >
-          {SHOP_CONFIG.name}
+          <Image
+            src="/icons/icon-192x192.png"
+            alt=""
+            width={28}
+            height={28}
+            className="size-7 shrink-0 rounded-[6px]"
+          />
+          <span>{SHOP_CONFIG.name}</span>
         </NavLink>
 
         <nav

@@ -1,7 +1,9 @@
-const CACHE_NAME = "cityfashion-static-v1";
+const CACHE_NAME = "cityfashion-static-v2";
 const STATIC_ASSETS = [
   "/icons/icon-192x192.png",
   "/icons/icon-512x512.png",
+  "/icons/icon-maskable-512x512.png",
+  "/icons/apple-touch-icon.png",
   "/images/boutique-hero.png",
   "/images/boutique-collection.png",
 ];

@@ -31,7 +31,7 @@ export const SHOP_CONFIG = {
   phone: "+91 83960 04077",
   phoneHref: "tel:+918396004077",
   whatsappDigits: "918396004077",
-  email: "hello@cityfashion.store",
+  email: "",
   counterNote:
     "Show your 6-character code at the billing counter after your purchase to stamp your card.",
   plans: {
