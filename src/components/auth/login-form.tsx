@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Loader2, Store } from "lucide-react";
 import { toast } from "sonner";
 
@@ -21,7 +20,6 @@ import { SHOP_CONFIG } from "@/config/shop";
 import { authClient } from "@/lib/auth-client";
 
 export function LoginForm() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -30,15 +28,13 @@ export function LoginForm() {
   const [isRedirecting, setIsRedirecting] = useState(false);
 
   useEffect(() => {
-    router.prefetch("/");
-    router.prefetch("/admin/validate");
     return () => {
       setIsPending(false);
       setIsRedirecting(false);
       setPassword("");
       setError(null);
     };
-  }, [router]);
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,8 +60,7 @@ export function LoginForm() {
         result.data?.user?.role ?? (await authClient.getSession()).data?.user?.role;
 
       setIsRedirecting(true);
-      router.replace(role === "admin" ? "/admin/validate" : "/");
-      router.refresh();
+      window.location.assign(role === "admin" ? "/admin/validate" : "/");
     } catch {
       const message = "Something went wrong. Please try again.";
       setError(message);

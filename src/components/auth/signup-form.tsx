@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Loader2, Store } from "lucide-react";
 import { toast } from "sonner";
 
@@ -21,7 +20,6 @@ import { SHOP_CONFIG } from "@/config/shop";
 import { authClient } from "@/lib/auth-client";
 
 export function SignupForm() {
-  const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -33,14 +31,13 @@ export function SignupForm() {
   const [isRedirecting, setIsRedirecting] = useState(false);
 
   useEffect(() => {
-    router.prefetch("/");
     return () => {
       setIsPending(false);
       setIsRedirecting(false);
       setPassword("");
       setError(null);
     };
-  }, [router]);
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -83,8 +80,7 @@ export function SignupForm() {
 
       setIsRedirecting(true);
       toast.success("Account created!");
-      router.replace("/");
-      router.refresh();
+      window.location.assign("/");
     } catch {
       const message = "Something went wrong. Please try again.";
       setError(message);
